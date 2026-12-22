@@ -1,8 +1,10 @@
 # Apps Script setup
 
 The public page reads the existing `NhiemVu` sheet and the `NhanSu` sheet.
-The first sheet keeps the original six columns; the script creates `NhanSu`
-with `ID`, `Họ và tên`, and `Trạng thái` headers when needed.
+The task sheet keeps its original six columns. The script creates or expands
+`NhanSu` with `ID`, name, status, date of birth, qualification, position, and
+assigned specialty columns. Date of birth is returned only to an authenticated
+manager; public views receive the other profile fields.
 
 1. Make a backup copy of the spreadsheet before changing its script.
 2. Replace the existing Apps Script source with `Code.gs` from this folder.
@@ -16,6 +18,7 @@ with `ID`, `Họ và tên`, and `Trạng thái` headers when needed.
 5. Keep that deployment URL in `PUBLIC_API_URL`, `ADMIN_AUTH_URL`, and
    `ADMIN_MUTATION_URL` in the website configuration.
 
-The script requires a spreadsheet-bound Apps Script project. Public reads only
-return staff names and task fields. Every write operation requires a short-lived
-admin session token. Deleted tasks are copied to `NhiemVu_Archive` first.
+The script requires a spreadsheet-bound Apps Script project. Public reads
+return active staff names, qualifications, positions, responsibilities, and
+task fields. Every write operation requires a short-lived admin session token.
+Deleted tasks are copied to `NhiemVu_Archive` first.
