@@ -2,12 +2,23 @@ const TASKS_SHEET_NAME = 'NhiemVu';
 const STAFF_SHEET_NAME = 'NhanSu';
 const ARCHIVE_SHEET_NAME = 'NhiemVu_Archive';
 const SUBMISSIONS_SHEET_NAME = 'BaoCao';
+const CALENDAR_SHEET_NAME = 'LichTuan';
+const CALENDAR_HEADERS = [
+  'ID',
+  'Ngày',
+  'Giờ bắt đầu',
+  'Giờ kết thúc',
+  'Nội dung',
+  'Người tham gia',
+  'Địa điểm',
+  'Ghi chú'
+];
 const FORM_RESPONSE_HEADERS = {
-  staffName: 'Họ và tên',
+  staffName: 'Họ Tên',
   taskTitle: 'Nhiệm vụ',
   submissionType: 'Loại nộp',
   content: 'Nội dung công việc',
-  fileUrl: 'Tải file báo cáo'
+  fileUrl: 'File đính kèm'
 };
 const TASK_HEADERS = [
   'Nhiệm vụ',
@@ -53,7 +64,13 @@ function doGet(e) {
     position: person.position,
     responsibility: person.responsibility
   }));
-  return jsonOut_({ ok: true, staff: visibleStaff, data: tasks, submissions: readLatestSubmissions_() });
+  return jsonOut_({
+    ok: true,
+    staff: visibleStaff,
+    data: tasks,
+    submissions: readLatestSubmissions_(),
+    calendar: readCalendarEvents_()
+  });
 }
 
 function doPost(e) {
@@ -83,6 +100,12 @@ function doPost(e) {
         return jsonOut_({ ok: true, staff: readAllStaff_() });
       case 'staff_update':
         return updateStaff_(body.staff);
+      case 'calendar_create':
+        return createCalendarEvent_(body.event);
+      case 'calendar_update':
+        return updateCalendarEvent_(body.event);
+      case 'calendar_delete':
+        return deleteCalendarEvent_(body.event);
       default:
         return jsonOut_({ ok: false, error: 'Unsupported action' });
     }
@@ -265,6 +288,102 @@ function updateStaff_(staff) {
   if (rowIndex < 1) sheet.appendRow(updated);
   else sheet.getRange(rowIndex + 1, 1, 1, STAFF_HEADERS.length).setValues([updated]);
   return jsonOut_({ ok: true });
+}
+
+function createCalendarEvent_(event) {
+  validateCalendarEvent_(event);
+  const sheet = getCalendarSheet_();
+  const id = Utilities.getUuid();
+  sheet.appendRow(calendarEventToRow_(event, id));
+  return jsonOut_({ ok: true, id: id });
+}
+
+function updateCalendarEvent_(event) {
+  validateCalendarEvent_(event);
+  const id = String(event.id || '').trim();
+  if (!id) throw new Error('Calendar event ID is required');
+  const sheet = getCalendarSheet_();
+  const row = findCalendarRow_(sheet, id);
+  if (!row) throw new Error('Calendar event not found');
+  sheet.getRange(row, 1, 1, CALENDAR_HEADERS.length).setValues([calendarEventToRow_(event, id)]);
+  return jsonOut_({ ok: true });
+}
+
+function deleteCalendarEvent_(event) {
+  const id = String(event && event.id || '').trim();
+  if (!id) throw new Error('Calendar event ID is required');
+  const sheet = getCalendarSheet_();
+  const row = findCalendarRow_(sheet, id);
+  if (!row) throw new Error('Calendar event not found');
+  sheet.deleteRow(row);
+  return jsonOut_({ ok: true });
+}
+
+function validateCalendarEvent_(event) {
+  if (!event || !String(event.title || '').trim()) throw new Error('Calendar event title is required');
+  const date = String(event.date || '').trim();
+  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + 'T00:00:00Z') : null;
+  if (!parsedDate || isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+    throw new Error('Calendar event date must use YYYY-MM-DD');
+  }
+  const startTime = String(event.startTime || '').trim();
+  const endTime = String(event.endTime || '').trim();
+  if ((startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) ||
+      (endTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime))) {
+    throw new Error('Calendar event times must use HH:mm');
+  }
+  if (startTime && endTime && endTime < startTime) {
+    throw new Error('Calendar event end time must be after its start time');
+  }
+}
+
+function calendarEventToRow_(event, id) {
+  return [
+    id,
+    String(event.date),
+    String(event.startTime || ''),
+    String(event.endTime || ''),
+    String(event.title || '').trim(),
+    [...new Set((Array.isArray(event.participants) ? event.participants : [])
+      .map(name => String(name || '').trim()).filter(Boolean))].join(', '),
+    String(event.location || '').trim(),
+    String(event.note || '').trim()
+  ];
+}
+
+function readCalendarEvents_() {
+  const sheet = getCalendarSheet_();
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  return values.slice(1).filter(row => row[0] && row[1]).map(row => ({
+    id: String(row[0]),
+    date: row[1] instanceof Date
+      ? Utilities.formatDate(row[1], Session.getScriptTimeZone(), 'yyyy-MM-dd')
+      : String(row[1]).slice(0, 10),
+    startTime: String(row[2] || ''),
+    endTime: String(row[3] || ''),
+    title: String(row[4] || ''),
+    participants: String(row[5] || '').split(',').map(name => name.trim()).filter(Boolean),
+    location: String(row[6] || ''),
+    note: String(row[7] || '')
+  }));
+}
+
+function getCalendarSheet_() {
+  const sheet = getOrCreateSheet_(CALENDAR_SHEET_NAME, CALENDAR_HEADERS);
+  const headers = sheet.getRange(1, 1, 1, CALENDAR_HEADERS.length).getValues()[0].map(String);
+  if (headers.join('|') !== CALENDAR_HEADERS.join('|')) {
+    throw new Error('Unexpected LichTuan header row; preserve the data and headers');
+  }
+  return sheet;
+}
+
+function findCalendarRow_(sheet, id) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  const match = sheet.getRange(2, 1, lastRow - 1, 1).getValues()
+    .findIndex(row => String(row[0]) === id);
+  return match < 0 ? 0 : match + 2;
 }
 
 function validateTask_(task) {

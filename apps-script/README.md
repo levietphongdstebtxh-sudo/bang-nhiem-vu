@@ -34,6 +34,11 @@ member, task title, and submission type prefilled. The related `entry.*` IDs
 are set in `FORM_ENTRY_NAMES` in `index.html`; if the Form questions are
 recreated, generate a new prefilled link and update those IDs.
 
+The weekly calendar uses the `LichTuan` sheet, which the script creates when
+needed. Calendar entries are public to view; create, update, and delete
+actions require a manager session. Entries include date, optional times,
+activity, participants, location, and notes.
+
 To mark tasks complete when a report is submitted:
 
 1. Set the Google Form response destination to this same spreadsheet.
@@ -41,6 +46,8 @@ To mark tasks complete when a report is submitted:
    or change those values to the exact response-sheet column headings. The
    expected fields are staff name, task title, submission type, work content,
    and uploaded report file. The Form must also include its normal timestamp.
+   The defaults match the current Form headings: `Họ Tên`, `Nhiệm vụ`,
+   `Loại nộp`, `Nội dung công việc`, and `File đính kèm`.
 3. In Apps Script **Triggers**, add a trigger for `onFormSubmit`, event source
    **From spreadsheet**, event type **On form submit**, then authorize it.
 4. Submit a test report. The backend marks a task complete only when the

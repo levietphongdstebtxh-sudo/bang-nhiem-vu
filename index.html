@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7fb">
   <link rel="icon" href="data:,">
-  <title>Điều phối công việc | Phòng Dân số, Trẻ em &amp; BTXH</title>
+  <title>PHÒNG DS-TE-BTXH PHƯỚC MỸ TRUNG</title>
   <style>
     :root {
       --ink:#1d2b3a; --muted:#718096; --line:#e5ebf2; --paper:#fff; --canvas:#f4f7fb;
@@ -31,6 +31,7 @@
     .topbar-left{display:flex;align-items:center;gap:9px}.eyebrow{margin:0 0 4px;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
     h1{margin:0;font-size:clamp(22px,2.5vw,30px);letter-spacing:-.035em}.date-label{margin:6px 0 0;color:var(--muted);font-size:13px}
     .top-actions{display:flex;gap:7px}.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid transparent;border-radius:10px;font-size:13px;font-weight:750}
+    .week-calendar{flex:1;min-width:300px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}.week-calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.week-calendar-title{margin:0;font-size:14px}.week-calendar-range{margin:3px 0 0;color:var(--muted);font-size:11px}.week-calendar-controls{display:flex;align-items:center;gap:4px}.calendar-nav{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;color:#526478;background:#fff}.calendar-add{min-height:30px;padding:0 8px;border:1px solid #dbe8f5;border-radius:8px;color:var(--blue-dark);background:#f7fbff;font-size:11px;font-weight:750}.calendar-events{display:grid;gap:5px;max-height:88px;margin-top:8px;overflow:auto}.calendar-event{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:8px;align-items:start;padding:5px 7px;border-radius:8px;background:#f7f9fc;font-size:11px}.calendar-event-time{color:var(--blue-dark);font-weight:750;white-space:nowrap}.calendar-event-main strong{display:block;font-size:12px}.calendar-event-meta{display:block;margin-top:2px;color:var(--muted);line-height:1.35}.calendar-event-actions{display:flex;gap:2px}.calendar-empty{margin:0;color:var(--muted);font-size:11px}.participant-checks{display:flex;flex-wrap:wrap;gap:7px;max-height:120px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}.participant-check{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border-radius:7px;background:#f7f9fc;font-size:11px}
     .primary{color:#fff;background:var(--blue);box-shadow:0 4px 10px rgba(40,116,208,.17)}.secondary{color:#41556b;border-color:var(--line);background:#fff}.icon-button{width:34px;min-width:34px;height:34px;padding:0}
     .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat{display:flex;align-items:center;gap:11px;min-height:78px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow)}
     .stat-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#edf4fd}.stat-value{display:block;font-size:22px;font-weight:800}.stat-label{display:block;margin-top:4px;color:var(--muted);font-size:11px}
@@ -53,13 +54,14 @@
     .modal{width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:16px;background:#fff;box-shadow:0 22px 70px rgba(8,24,42,.25)}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:16px}
     .modal-body{display:grid;gap:12px;padding:18px 20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{color:#58697e;font-size:11px;font-weight:700}.field input,.field select,.field textarea{width:100%;min-height:39px;padding:8px 10px;border:1px solid #dfe5ec;border-radius:9px;color:var(--ink);background:#fff;font-size:12px}.field textarea{min-height:78px;resize:vertical}
     .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:0 20px 18px}.help{color:var(--muted);font-size:10px;line-height:1.45}.toast{position:fixed;z-index:50;right:18px;bottom:18px;max-width:380px;padding:12px 15px;border-radius:10px;color:#fff;background:#25384e;box-shadow:var(--shadow);font-size:12px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}.toast.visible{opacity:1;transform:none}.toast.error{background:#a83e3e}
-    @media(max-width:760px){.main{padding:18px 12px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{min-height:68px}.topbar{align-items:flex-start}.topbar-right-label{display:none}.panel-head{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap}.search{flex:1 1 100%;width:auto}.filter-select,.filter-date{flex:1}.form-grid,.profile-grid{grid-template-columns:1fr 1fr}.field.full{grid-column:auto}.top-actions .primary span{display:none}}
+    @media(max-width:900px){.topbar{flex-wrap:wrap}.week-calendar{order:3;flex:1 0 100%}}
+    @media(max-width:760px){.main{padding:18px 12px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{min-height:68px}.topbar{align-items:flex-start}.topbar-right-label{display:none}.panel-head{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap}.search{flex:1 1 100%;width:auto}.filter-select,.filter-date{flex:1}.form-grid,.profile-grid{grid-template-columns:1fr 1fr}.field.full{grid-column:auto}.top-actions .primary span{display:none}.calendar-event{grid-template-columns:65px minmax(0,1fr)}.calendar-event-actions{grid-column:2}.week-calendar-controls{flex-wrap:wrap;justify-content:flex-end}}
   </style>
 </head>
 <body>
   <div class="app">
     <aside class="sidebar" id="sidebar" aria-label="Danh sách nhân viên">
-      <div class="brand"><div class="brand-mark">DS</div><div><p class="brand-title">ĐIỀU PHỐI CÔNG VIỆC</p><p class="brand-subtitle">Phòng Dân số, Trẻ em &amp; BTXH</p></div></div>
+      <div class="brand"><div class="brand-mark">DS</div><div><p class="brand-title">PHÒNG DS-TE-BTXH PHƯỚC MỸ TRUNG</p><p class="brand-subtitle">Bảng điều hành công việc</p></div></div>
       <p class="side-label">Tổng quan</p>
       <button class="nav-all active" id="allStaffButton" type="button"><span class="avatar">▦</span><span>Tất cả nhân viên</span><span class="person-count" id="staffTotal">0</span></button>
       <p class="side-label" id="staffLabel">Nhân sự</p>
@@ -70,8 +72,19 @@
       <header class="topbar">
         <div class="topbar-left">
           <button class="button secondary icon-button" id="menuButton" type="button" aria-label="Mở danh sách nhân viên">☰</button>
-          <div><p class="eyebrow">Bảng điều hành</p><h1>Nhiệm vụ hằng ngày</h1><p class="date-label" id="todayLabel"></p></div>
+          <div><p class="eyebrow">PHÒNG DS-TE-BTXH PHƯỚC MỸ TRUNG</p><h1>Nhiệm vụ hằng ngày</h1><p class="date-label" id="todayLabel"></p></div>
         </div>
+        <section class="week-calendar" aria-label="Lịch công tác tuần">
+          <div class="week-calendar-head">
+            <div><h2 class="week-calendar-title">Lịch công tác tuần</h2><p class="week-calendar-range" id="calendarWeekRange"></p></div>
+            <div class="week-calendar-controls">
+              <button class="calendar-nav" id="previousWeekButton" type="button" aria-label="Tuần trước">‹</button>
+              <button class="calendar-nav" id="nextWeekButton" type="button" aria-label="Tuần sau">›</button>
+              <button class="calendar-add" id="addCalendarEventButton" type="button" hidden>＋ Thêm lịch</button>
+            </div>
+          </div>
+          <div class="calendar-events" id="calendarEvents" aria-live="polite"></div>
+        </section>
         <div class="top-actions">
           <button class="button secondary" id="refreshButton" type="button" title="Tải dữ liệu mới">↻ <span class="topbar-right-label">Cập nhật</span></button>
           <button class="button primary" id="manageButton" type="button">⚙ <span class="topbar-right-label">Quản lý</span></button>
@@ -158,6 +171,22 @@
       </div>
     </section>
   </div>
+  <div class="modal-backdrop" id="calendarModal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle">
+      <div class="modal-head"><h2 id="calendarModalTitle">Thêm lịch công tác</h2><button class="button secondary icon-button" data-close="calendarModal" type="button">✕</button></div>
+      <form id="calendarForm"><div class="modal-body"><input type="hidden" id="calendarEventId">
+        <div class="form-grid">
+          <div class="field full"><label for="calendarTitle">Nội dung họp / tập huấn *</label><input id="calendarTitle" maxlength="180" required></div>
+          <div class="field"><label for="calendarDate">Ngày *</label><input id="calendarDate" type="date" required></div>
+          <div class="field"><label for="calendarLocation">Địa điểm</label><input id="calendarLocation" maxlength="180"></div>
+          <div class="field"><label for="calendarStartTime">Giờ bắt đầu</label><input id="calendarStartTime" type="time"></div>
+          <div class="field"><label for="calendarEndTime">Giờ kết thúc</label><input id="calendarEndTime" type="time"></div>
+          <div class="field full"><label>Người tham gia</label><div class="participant-checks" id="calendarParticipants"></div></div>
+          <div class="field full"><label for="calendarNote">Ghi chú</label><textarea id="calendarNote" maxlength="500"></textarea></div>
+        </div>
+      </div><div class="modal-foot"><button class="button secondary" data-close="calendarModal" type="button">Hủy</button><button class="button primary" type="submit">Lưu lịch</button></div></form>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -182,13 +211,16 @@
     });
     // ===================== KẾT THÚC CẤU HÌNH ==============================
 
-    const state = { staff:[], tasks:[], submissions:[], selectedStaff:"all", isAdmin:false, token:"", loading:false };
+    const state = { staff:[], tasks:[], submissions:[], calendarEvents:[], weekStart:startOfWeek(new Date()), selectedStaff:"all", isAdmin:false, token:"", loading:false };
     const statusLabels = {pending:"Chưa bắt đầu",in_progress:"Đang thực hiện",completed:"Hoàn thành"};
     const dateFormatter = new Intl.DateTimeFormat("vi-VN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
     let toastTimer, refreshTimer;
     const $ = s => document.querySelector(s);
     const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    function startOfWeek(date){const day=new Date(date.getFullYear(),date.getMonth(),date.getDate());day.setDate(day.getDate()-(day.getDay()+6)%7);return day;}
+    const localISO = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    const shortDate = value => new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit"}).format(new Date(`${value}T00:00:00`));
     const displayDate = v => { if(!v)return "Chưa đặt"; const d=new Date(v.length===10?`${v}T00:00:00`:v); return isNaN(d)?esc(v):new Intl.DateTimeFormat("vi-VN").format(d); };
     const initials = name => { const p=String(name||"").trim().split(/\s+/).filter(Boolean); return p.length>1?`${p[p.length-2][0]}${p[p.length-1][0]}`.toUpperCase(): (p[0]?.slice(0,2)||"NV").toUpperCase(); };
     const parseArray = value => Array.isArray(value)?value:(typeof value==="string"&&value.trim()?value.split(/[;,|]/).map(v=>v.trim()).filter(Boolean):[]);
@@ -214,7 +246,7 @@
       if(state.loading)return; state.loading=true; $("#refreshButton").disabled=true;
       try{
         if(!CONFIG.PUBLIC_API_URL){
-          state.staff=[];state.tasks=[];state.submissions=[];
+          state.staff=[];state.tasks=[];state.submissions=[];state.calendarEvents=[];
           $("#setupNote").hidden=false;
           $("#setupNote").innerHTML=`Chưa cấu hình nguồn dữ liệu chung. Dán <code>PUBLIC_API_URL</code> của Apps Script vào phần cấu hình đầu file. Khi chưa có dữ liệu, bảng công khai vẫn không yêu cầu đăng nhập.`;
           render();
@@ -236,6 +268,7 @@
           return person?{...task,assignee:person.id,assigneeName:person.name}:task;
         });
         state.submissions=(Array.isArray(data.submissions)?data.submissions:[]).map(normalizeSubmission);
+        state.calendarEvents=(Array.isArray(data.calendar)?data.calendar:[]).map(normalizeCalendarEvent);
         if(state.selectedStaff!=="all"&&!state.staff.some(p=>p.id===state.selectedStaff))state.selectedStaff="all";
         $("#setupNote").hidden=true;
       }catch(error){toast(error.message,true);$("#setupNote").hidden=false;$("#setupNote").textContent="Không tải được dữ liệu chung. Kiểm tra PUBLIC_API_URL và quyền truy cập công khai của Apps Script."; }
@@ -261,6 +294,11 @@
     function normalizeSubmission(s){
       return {id:String(s.id||""),taskId:String(s.taskId||s.task||""),taskTitle:String(s.taskTitle||""),staffId:String(s.staffId||s.staff||""),staffName:String(s.staffName||s.staffNameText||""),submittedAt:String(s.submittedAt||s.timestamp||""),submissionType:String(s.submissionType||s.type||"Nộp lần đầu"),content:String(s.content||""),fileUrl:safeUrl(s.fileUrl||s.file||""),submissionCount:Number(s.submissionCount||1)};
     }
+    function normalizeCalendarEvent(event){
+      const rawDate=event.date||event["Ngày"]||"";
+      const date=rawDate instanceof Date?localISO(rawDate):String(rawDate).slice(0,10);
+      return {id:String(event.id||event.ID||""),date,title:String(event.title||event["Nội dung"]||""),startTime:String(event.startTime||event["Giờ bắt đầu"]||""),endTime:String(event.endTime||event["Giờ kết thúc"]||""),participants:parseArray(event.participants||event["Người tham gia"]),location:String(event.location||event["Địa điểm"]||""),note:String(event.note||event["Ghi chú"]||"")};
+    }
 
     function latestSubmission(taskId,staffId,taskTitle){
       const rows=state.submissions.filter(s=>(s.taskId===taskId||s.taskTitle===taskTitle)&&(!staffId||s.staffId===staffId||s.staffName===staffId)).sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
@@ -269,13 +307,29 @@
 
     function render(){
       $("#todayLabel").textContent=dateFormatter.format(new Date());
-      renderStaff();renderStats();renderRows();renderStaffProfile();
+      renderStaff();renderStats();renderRows();renderStaffProfile();renderCalendar();
       const activeStaff=state.staff.filter(person=>person.active!==false);
       $("#staffTotal").textContent=activeStaff.length;
       $("#staffLabel").textContent=`Nhân sự · ${activeStaff.length} người`;
       $("#addTaskButton").hidden=!state.isAdmin;
       $("#manageStaffButton").hidden=!state.isAdmin;
       $("#actionHeader").hidden=!state.isAdmin;
+      $("#addCalendarEventButton").hidden=!state.isAdmin;
+    }
+
+    function renderCalendar(){
+      const end=new Date(state.weekStart);end.setDate(end.getDate()+6);
+      $("#calendarWeekRange").textContent=`${shortDate(localISO(state.weekStart))} – ${shortDate(localISO(end))} ${end.getFullYear()}`;
+      const startISO=localISO(state.weekStart),endISO=localISO(end);
+      const events=state.calendarEvents.filter(event=>event.date>=startISO&&event.date<=endISO).sort((a,b)=>a.date.localeCompare(b.date)||a.startTime.localeCompare(b.startTime));
+      if(!events.length){$("#calendarEvents").innerHTML='<p class="calendar-empty">Chưa có lịch công tác trong tuần này.</p>';return;}
+      $("#calendarEvents").innerHTML=events.map(event=>{
+        const time=event.startTime?(event.endTime?`${event.startTime}–${event.endTime}`:event.startTime):event.endTime||"Cả ngày";
+        const participants=event.participants.length?`Người tham gia: ${esc(event.participants.join(", "))}`:"Chưa ghi người tham gia";
+        const details=[participants,event.location?`Địa điểm: ${esc(event.location)}`:"",event.note?esc(event.note):""].filter(Boolean).join(" · ");
+        const actions=state.isAdmin?`<span class="calendar-event-actions"><button class="row-button" type="button" data-edit-calendar="${esc(event.id)}" aria-label="Sửa lịch">✎</button><button class="row-button delete" type="button" data-delete-calendar="${esc(event.id)}" aria-label="Xóa lịch">⌫</button></span>`:"";
+        return `<article class="calendar-event"><span class="calendar-event-time">${esc(shortDate(event.date))}<br>${esc(time)}</span><span class="calendar-event-main"><strong>${esc(event.title)}</strong><span class="calendar-event-meta">${details}</span></span>${actions}</article>`;
+      }).join("");
     }
 
     function renderStaff(){
@@ -466,6 +520,44 @@
       try{await mutateTask(id?"update":"create",task);closeModal("taskModal");await loadData();toast(id?"Đã cập nhật nhiệm vụ.":"Đã giao nhiệm vụ.");}catch(error){toast(error.message,true);}
     }
 
+    function openCalendarForm(event){
+      $("#calendarForm").reset();
+      $("#calendarEventId").value=event?.id||"";
+      $("#calendarModalTitle").textContent=event?"Sửa lịch công tác":"Thêm lịch công tác";
+      $("#calendarTitle").value=event?.title||"";
+      $("#calendarDate").value=event?.date||localISO(new Date());
+      $("#calendarStartTime").value=event?.startTime||"";
+      $("#calendarEndTime").value=event?.endTime||"";
+      $("#calendarLocation").value=event?.location||"";
+      $("#calendarNote").value=event?.note||"";
+      const selected=new Set(event?.participants||[]);
+      const people=state.staff.filter(person=>person.active!==false||selected.has(person.name));
+      $("#calendarParticipants").innerHTML=people.length?people.map(person=>`<label class="participant-check"><input type="checkbox" name="calendarParticipant" value="${esc(person.name)}" ${selected.has(person.name)?"checked":""}><span>${esc(person.name)}${person.active===false?" (đã ẩn)":""}</span></label>`).join(""):'<span class="help">Chưa có danh sách nhân sự.</span>';
+      openModal("calendarModal");
+    }
+
+    async function saveCalendarEvent(event){
+      event.preventDefault();
+      if(!state.isAdmin)return;
+      const id=$("#calendarEventId").value;
+      const payload={
+        id:id||undefined,
+        title:$("#calendarTitle").value.trim(),
+        date:$("#calendarDate").value,
+        startTime:$("#calendarStartTime").value,
+        endTime:$("#calendarEndTime").value,
+        participants:[...document.querySelectorAll('input[name="calendarParticipant"]:checked')].map(input=>input.value),
+        location:$("#calendarLocation").value.trim(),
+        note:$("#calendarNote").value.trim()
+      };
+      try{
+        await adminRequest(id?"calendar_update":"calendar_create","event",payload);
+        closeModal("calendarModal");
+        await loadData();
+        toast(id?"Đã cập nhật lịch công tác.":"Đã thêm lịch công tác.");
+      }catch(error){toast(error.message,true);}
+    }
+
     function bindEvents(){
       $("#allStaffButton").addEventListener("click",()=>{state.selectedStaff="all";$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");render();});
       $("#personList").addEventListener("click",e=>{const b=e.target.closest("[data-staff]");if(!b)return;state.selectedStaff=b.dataset.staff;$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");render();});
@@ -473,11 +565,15 @@
       $("#sidebarBackdrop").addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");});
       ["searchInput","statusFilter","dateFilter"].forEach(id=>$("#"+id).addEventListener(id==="searchInput"?"input":"change",renderRows));
       $("#refreshButton").addEventListener("click",loadData);
+      $("#previousWeekButton").addEventListener("click",()=>{state.weekStart.setDate(state.weekStart.getDate()-7);renderCalendar();});
+      $("#nextWeekButton").addEventListener("click",()=>{state.weekStart.setDate(state.weekStart.getDate()+7);renderCalendar();});
+      $("#addCalendarEventButton").addEventListener("click",()=>openCalendarForm());
       $("#manageButton").addEventListener("click",()=>{if(state.isAdmin){setAdminMode(false);toast("Đã thoát chế độ quản lý.");}else openModal("loginModal");});
       $("#loginForm").addEventListener("submit",adminLogin);
       $("#addTaskButton").addEventListener("click",()=>openTaskForm());
       $("#manageStaffButton").addEventListener("click",openStaffManager);
       $("#taskForm").addEventListener("submit",saveTask);
+      $("#calendarForm").addEventListener("submit",saveCalendarEvent);
       $("#staffForm").addEventListener("submit",saveStaff);
       $("#cancelStaffEditButton").addEventListener("click",()=>{$("#staffForm").reset();$("#staffId").value="";$("#staffActive").value="true";$("#saveStaffButton").textContent="Thêm nhân sự";$("#cancelStaffEditButton").hidden=true;});
       document.addEventListener("click",async e=>{
@@ -505,6 +601,16 @@
         if(toggle&&state.isAdmin)await toggleStaff(toggle.dataset.toggleStaff,toggle.dataset.active!=="true");
         const editStaffButton=e.target.closest("[data-edit-staff]");
         if(editStaffButton&&state.isAdmin)await editStaff(editStaffButton.dataset.editStaff);
+        const calendarEdit=e.target.closest("[data-edit-calendar]");
+        if(calendarEdit&&state.isAdmin)openCalendarForm(state.calendarEvents.find(item=>item.id===calendarEdit.dataset.editCalendar));
+        const calendarDelete=e.target.closest("[data-delete-calendar]");
+        if(calendarDelete&&state.isAdmin){
+          const event=state.calendarEvents.find(item=>item.id===calendarDelete.dataset.deleteCalendar);
+          if(event&&confirm(`Xóa lịch “${event.title}” ngày ${displayDate(event.date)}?`)){
+            try{await adminRequest("calendar_delete","event",{id:event.id});await loadData();toast("Đã xóa lịch công tác.");}
+            catch(error){toast(error.message,true);}
+          }
+        }
       });
       document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"));$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");}});
     }
