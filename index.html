@@ -125,19 +125,19 @@
           <div class="field"><label for="taskStatus">Trạng thái</label><select id="taskStatus"><option value="pending">Chưa bắt đầu</option><option value="in_progress">Đang thực hiện</option><option value="completed">Hoàn thành</option></select></div>
           <div class="field"><label for="taskAttachment">Link file đính kèm</label><input id="taskAttachment" type="url" placeholder="https://..."></div>
         </div>
-        <div class="modal-backdrop" id="staffModal" role="presentation">
-          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
-            <div class="modal-head"><h2 id="staffModalTitle">Quản lý nhân sự</h2><button class="button secondary icon-button" data-close="staffModal" type="button">✕</button></div>
-            <div class="modal-body">
-              <form id="staffForm" class="form-grid">
-                <div class="field"><label for="staffName">Tên nhân sự mới</label><input id="staffName" maxlength="90" required></div>
-                <div class="field" style="align-self:end"><button class="button primary" type="submit">Thêm nhân sự</button></div>
-              </form>
-              <div id="staffAdminList" class="person-list"></div>
-            </div>
-          </section>
-        </div>
       </div><div class="modal-foot"><button class="button secondary" data-close="taskModal" type="button">Hủy</button><button class="button primary" type="submit">Lưu nhiệm vụ</button></div></form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="staffModal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+      <div class="modal-head"><h2 id="staffModalTitle">Quản lý nhân sự</h2><button class="button secondary icon-button" data-close="staffModal" type="button">✕</button></div>
+      <div class="modal-body">
+        <form id="staffForm" class="form-grid">
+          <div class="field"><label for="staffName">Tên nhân sự mới</label><input id="staffName" maxlength="90" required></div>
+          <div class="field" style="align-self:end"><button class="button primary" type="submit">Thêm nhân sự</button></div>
+        </form>
+        <div id="staffAdminList" class="person-list"></div>
+      </div>
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
