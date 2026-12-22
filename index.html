@@ -175,8 +175,8 @@
       ADMIN_MUTATION_URL: "https://script.google.com/macros/s/AKfycbztHkvIvnOnzR54WS-0TJz2BkQXtagWR9Dx5e9vclc9j5IhRuZr9j-czW3rPhHKLwucmw/exec",
       // Google Form nộp/nộp lại báo cáo.
       GOOGLE_FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSdsTuKoQflqu6vDUQ54FnGQqZij-JWxk_fR9Z0R0Et34gperQ/viewform",
-      // Tùy chọn pre-fill Google Form. Để trống khi không dùng.
-      FORM_ENTRY_NAMES: { staff:"", task:"", submitType:"", content:"" },
+      // Entry IDs lấy từ liên kết "Mẫu điền sẵn" của Google Form.
+      FORM_ENTRY_NAMES: { staff:"entry.166847604", task:"entry.36107974", submitType:"entry.2055940376", content:"" },
       // Tự làm mới dữ liệu (giây).
       AUTO_REFRESH_SECONDS: 120
     });
@@ -309,14 +309,14 @@
       $("#overdueTasks").textContent=tasks.filter(isOverdue).length;
     }
 
-    function buildFormUrl(task){
+    function buildFormUrl(task,submissionType="Nộp lần đầu"){
       if(!CONFIG.GOOGLE_FORM_URL)return "";
       const u=new URL(CONFIG.GOOGLE_FORM_URL);
       const staff=state.staff.find(p=>p.id===task.assignee);
       const entries=CONFIG.FORM_ENTRY_NAMES;
       if(entries.staff&&staff)u.searchParams.set(entries.staff,staff.name);
       if(entries.task)u.searchParams.set(entries.task,task.title);
-      if(entries.submitType)u.searchParams.set(entries.submitType,"Nộp lần đầu");
+      if(entries.submitType)u.searchParams.set(entries.submitType,submissionType);
       if(entries.content&&task.description)u.searchParams.set(entries.content,task.description);
       return u.href;
     }
@@ -344,7 +344,7 @@
           const file=latest.latest.fileUrl?`<a class="submission-link" href="${esc(latest.latest.fileUrl)}" target="_blank" rel="noopener noreferrer">Mở bản nộp</a>`:"";
           submission=`<div class="latest-box"><strong>${esc(latest.latest.staffName||staff?.name||"Người thực hiện")}${latest.count>1?'<span class="resubmitted">Đã nộp lại</span>':""}</strong><span class="latest-note">${esc(displayDate(latest.latest.submittedAt))}</span>${file?`<br>${file}`:""}</div>`;
         }
-        const formUrl=buildFormUrl(t);
+        const formUrl=buildFormUrl(t,latest?"Nộp lại đã chỉnh sửa":"Nộp lần đầu");
         const submitButton=formUrl?`<button class="submit-button" type="button" data-submit="${esc(t.id)}">${latest?"Nộp lại báo cáo":"Nộp báo cáo"}</button>`:`<button class="submit-button" type="button" data-submit="${esc(t.id)}">Nộp báo cáo</button>`;
         const actions=state.isAdmin?`<td><div class="admin-actions"><button class="row-button" type="button" data-edit="${esc(t.id)}" title="Sửa" aria-label="Sửa">✎</button><button class="row-button delete" type="button" data-delete="${esc(t.id)}" title="Xóa" aria-label="Xóa">⌫</button></div></td>`:"";
         const dueClass=t.status==="completed"?"due-completed":isDueSoon(t)?"due-soon":"due-date";

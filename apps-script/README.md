@@ -29,6 +29,11 @@ The server records its completion time; the public board shows whether that
 date is on or before the deadline. The due date is red when it is overdue or
 within two days, black when farther away, and blue after completion.
 
+The task-row **Nộp báo cáo** button opens the Form with the assigned staff
+member, task title, and submission type prefilled. The related `entry.*` IDs
+are set in `FORM_ENTRY_NAMES` in `index.html`; if the Form questions are
+recreated, generate a new prefilled link and update those IDs.
+
 To mark tasks complete when a report is submitted:
 
 1. Set the Google Form response destination to this same spreadsheet.
