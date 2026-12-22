@@ -73,6 +73,7 @@
         <div class="top-actions">
           <button class="button secondary" id="refreshButton" type="button" title="Tải dữ liệu mới">↻ <span class="topbar-right-label">Cập nhật</span></button>
           <button class="button primary" id="manageButton" type="button">⚙ <span class="topbar-right-label">Quản lý</span></button>
+          <button class="button secondary" id="manageStaffButton" type="button" hidden>Nhân sự</button>
           <button class="button primary" id="addTaskButton" type="button" hidden>＋ <span>Giao nhiệm vụ</span></button>
         </div>
       </header>
@@ -123,6 +124,18 @@
           <div class="field full"><label for="taskDescription">Nội dung</label><textarea id="taskDescription" maxlength="700"></textarea></div>
           <div class="field"><label for="taskStatus">Trạng thái</label><select id="taskStatus"><option value="pending">Chưa bắt đầu</option><option value="in_progress">Đang thực hiện</option><option value="completed">Hoàn thành</option></select></div>
           <div class="field"><label for="taskAttachment">Link file đính kèm</label><input id="taskAttachment" type="url" placeholder="https://..."></div>
+        </div>
+        <div class="modal-backdrop" id="staffModal" role="presentation">
+          <section class="modal" role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
+            <div class="modal-head"><h2 id="staffModalTitle">Quản lý nhân sự</h2><button class="button secondary icon-button" data-close="staffModal" type="button">✕</button></div>
+            <div class="modal-body">
+              <form id="staffForm" class="form-grid">
+                <div class="field"><label for="staffName">Tên nhân sự mới</label><input id="staffName" maxlength="90" required></div>
+                <div class="field" style="align-self:end"><button class="button primary" type="submit">Thêm nhân sự</button></div>
+              </form>
+              <div id="staffAdminList" class="person-list"></div>
+            </div>
+          </section>
         </div>
       </div><div class="modal-foot"><button class="button secondary" data-close="taskModal" type="button">Hủy</button><button class="button primary" type="submit">Lưu nhiệm vụ</button></div></form>
     </section>
@@ -181,6 +194,7 @@
         const response=await fetch(CONFIG.PUBLIC_API_URL,{cache:"no-store",credentials:"omit"});
         if(!response.ok)throw new Error(`Không thể tải dữ liệu (${response.status})`);
         const data=await response.json();
+        if(data.ok===false)throw new Error(data.error||"Nguồn dữ liệu từ chối yêu cầu.");
         const sourceTasks=Array.isArray(data.tasks)?data.tasks:(Array.isArray(data.data)?data.data:[]);
         state.tasks=sourceTasks.map(normalizeTask);
         const listedStaff=Array.isArray(data.staff)?data.staff:[];
@@ -188,6 +202,10 @@
         if(!state.staff.length){
           state.staff=[...new Set(state.tasks.map(task=>task.assignee).filter(Boolean))].map(name=>({id:name,name}));
         }
+        state.tasks=state.tasks.map(task=>{
+          const person=state.staff.find(item=>item.id===task.assignee||item.name===task.assignee);
+          return person?{...task,assignee:person.id,assigneeName:person.name}:task;
+        });
         state.submissions=(Array.isArray(data.submissions)?data.submissions:[]).map(normalizeSubmission);
         if(state.selectedStaff!=="all"&&!state.staff.some(p=>p.id===state.selectedStaff))state.selectedStaff="all";
         $("#setupNote").hidden=true;
@@ -225,6 +243,7 @@
       $("#staffTotal").textContent=state.staff.length;
       $("#staffLabel").textContent=`Nhân sự · ${state.staff.length} người`;
       $("#addTaskButton").hidden=!state.isAdmin;
+      $("#manageStaffButton").hidden=!state.isAdmin;
       $("#actionHeader").hidden=!state.isAdmin;
     }
 
@@ -306,19 +325,60 @@
       event.preventDefault();
       if(!CONFIG.ADMIN_AUTH_URL){toast("Chưa cấu hình ADMIN_AUTH_URL trên backend.",true);return;}
       try{
-        const response=await fetch(CONFIG.ADMIN_AUTH_URL,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",body:JSON.stringify({email:$("#adminEmail").value.trim(),password:$("#adminPassword").value})});
+        const response=await fetch(CONFIG.ADMIN_AUTH_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",body:JSON.stringify({action:"login",email:$("#adminEmail").value.trim(),password:$("#adminPassword").value})});
         const data=await response.json();
-        if(!response.ok||!data.token)throw new Error(data.message||"Đăng nhập thất bại.");
+        if(!response.ok||!data.ok||!data.token)throw new Error(data.error||data.message||"Đăng nhập thất bại.");
         $("#adminPassword").value="";
         closeModal("loginModal");setAdminMode(true,data.token);toast("Đã vào chế độ quản lý.");
       }catch(error){toast(error.message,true);}
     }
 
-    async function mutateTask(action,task){
+    async function adminRequest(action,key,payload){
       if(!CONFIG.ADMIN_MUTATION_URL){toast("Chưa cấu hình ADMIN_MUTATION_URL.",true);return;}
-      const response=await fetch(CONFIG.ADMIN_MUTATION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${state.token}`},credentials:"omit",body:JSON.stringify({action,task})});
+      const requestBody={action,token:state.token,[key]:payload};
+      const response=await fetch(CONFIG.ADMIN_MUTATION_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},credentials:"omit",body:JSON.stringify(requestBody)});
       const data=await response.json().catch(()=>({}));
-      if(!response.ok||data.ok===false)throw new Error(data.message||"Không thể lưu thay đổi.");
+      if(!response.ok||data.ok===false)throw new Error(data.error||data.message||"Không thể lưu thay đổi.");
+      return data;
+    }
+
+    async function mutateTask(action,task){
+      const assignee=task.assignee?state.staff.find(person=>person.id===task.assignee)?.name||task.assignee:"";
+      return adminRequest(action,"task",{...task,assignee});
+    }
+
+    async function openStaffManager(){
+      try{
+        const data=await adminRequest("staff_list","staff",{});
+        const staff=Array.isArray(data.staff)?data.staff:[];
+        $("#staffAdminList").innerHTML=staff.length?staff.map(person=>`<div class="person-button"><span class="avatar">${esc(initials(person.name))}</span><span class="person-name">${esc(person.name)}</span><button class="submit-button" type="button" data-toggle-staff="${esc(person.id)}" data-active="${person.active}">${person.active?"Ẩn":"Hiện"}</button></div>`).join(""):'<p class="help">Chưa có nhân sự. Thêm tên ở phía trên.</p>';
+        openModal("staffModal");
+      }catch(error){toast(error.message,true);}
+    }
+
+    async function saveStaff(event){
+      event.preventDefault();
+      const name=$("#staffName").value.trim();
+      if(!name)return;
+      try{
+        await adminRequest("staff_create","staff",{name});
+        $("#staffName").value="";
+        await loadData();
+        await openStaffManager();
+        toast("Đã thêm nhân sự.");
+      }catch(error){toast(error.message,true);}
+    }
+
+    async function toggleStaff(id,active){
+      try{
+        const data=await adminRequest("staff_list","staff",{});
+        const person=(data.staff||[]).find(item=>item.id===id);
+        if(!person)throw new Error("Không tìm thấy nhân sự.");
+        await adminRequest("staff_update","staff",{id,name:person.name,active});
+        await loadData();
+        await openStaffManager();
+        toast(active?"Đã hiện nhân sự.":"Đã ẩn nhân sự.");
+      }catch(error){toast(error.message,true);}
     }
 
     async function saveTask(event){
@@ -339,7 +399,9 @@
       $("#manageButton").addEventListener("click",()=>{if(state.isAdmin){setAdminMode(false);toast("Đã thoát chế độ quản lý.");}else openModal("loginModal");});
       $("#loginForm").addEventListener("submit",adminLogin);
       $("#addTaskButton").addEventListener("click",()=>openTaskForm());
+      $("#manageStaffButton").addEventListener("click",openStaffManager);
       $("#taskForm").addEventListener("submit",saveTask);
+      $("#staffForm").addEventListener("submit",saveStaff);
       document.addEventListener("click",async e=>{
         const close=e.target.closest("[data-close]");if(close)closeModal(close.dataset.close);
         if(e.target.classList.contains("modal-backdrop"))e.target.classList.remove("open");
@@ -348,6 +410,8 @@
         const edit=e.target.closest("[data-edit]");if(edit&&state.isAdmin)openTaskForm(state.tasks.find(t=>t.id===edit.dataset.edit));
         const del=e.target.closest("[data-delete]");
         if(del&&state.isAdmin){const t=state.tasks.find(x=>x.id===del.dataset.delete);if(t&&confirm(`Xóa nhiệm vụ “${t.title}”?`)){try{await mutateTask("delete",{id:t.id});await loadData();toast("Đã xóa nhiệm vụ.");}catch(error){toast(error.message,true);}}}
+        const toggle=e.target.closest("[data-toggle-staff]");
+        if(toggle&&state.isAdmin)await toggleStaff(toggle.dataset.toggleStaff,toggle.dataset.active!=="true");
       });
       document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"));$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");}});
     }
