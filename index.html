@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <link rel="icon" href="data:,">
+  <title>Điều phối công việc | Phòng Dân số, Trẻ em &amp; BTXH</title>
+  <style>
+    :root {
+      --ink:#1d2b3a; --muted:#718096; --line:#e5ebf2; --paper:#fff; --canvas:#f4f7fb;
+      --blue:#2874d0; --blue-dark:#155eb3; --blue-soft:#eaf3ff; --teal:#18a58c;
+      --amber:#dc9827; --red:#d65b5b; --shadow:0 8px 26px rgba(26,47,77,.06);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    *{box-sizing:border-box} body{margin:0;min-width:320px;background:var(--canvas);color:var(--ink)}
+    [hidden]{display:none!important}
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+    .app{min-height:100vh}.sidebar{position:fixed;z-index:30;left:0;top:0;bottom:0;width:280px;padding:22px 16px;background:#fff;border-right:1px solid var(--line);overflow:auto;transform:translateX(-105%);transition:.2s}
+    .sidebar.open{transform:none}.backdrop{position:fixed;z-index:25;inset:0;display:none;background:rgba(18,32,49,.35)}
+    .backdrop.open{display:block}.brand{display:flex;gap:10px;align-items:center;padding:2px 6px 20px}
+    .brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;color:#fff;background:linear-gradient(145deg,#368be9,#195db9);font-weight:800}
+    .brand-title{margin:0;font-size:13px;font-weight:800}.brand-subtitle{margin:4px 0 0;color:var(--muted);font-size:11px}
+    .side-label{margin:14px 8px 8px;color:#99a5b4;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+    .nav-all,.person-button{display:flex;align-items:center;gap:9px;width:100%;min-height:43px;padding:8px 10px;border:0;border-radius:10px;color:#516174;background:transparent;text-align:left}
+    .nav-all.active,.person-button.active{color:var(--blue-dark);background:var(--blue-soft)}.nav-all:hover,.person-button:hover{background:#f5f8fc}
+    .person-list{display:grid;gap:3px}.avatar{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;color:#2764ad;background:#edf4fd;font-size:10px;font-weight:800}
+    .person-button.active .avatar{color:#fff;background:var(--blue)}.person-name{flex:1;overflow:hidden;font-size:12px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+    .person-count{min-width:20px;padding:2px 6px;border-radius:20px;color:#8592a2;background:#f1f3f6;font-size:10px;text-align:center}
+    .main{min-width:0;padding:26px clamp(15px,3vw,42px) 40px}.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}
+    .topbar-left{display:flex;align-items:center;gap:9px}.eyebrow{margin:0 0 4px;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+    h1{margin:0;font-size:clamp(21px,2.4vw,29px);letter-spacing:-.035em}.date-label{margin:6px 0 0;color:var(--muted);font-size:12px}
+    .top-actions{display:flex;gap:7px}.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid transparent;border-radius:10px;font-size:12px;font-weight:750}
+    .primary{color:#fff;background:var(--blue);box-shadow:0 4px 10px rgba(40,116,208,.17)}.secondary{color:#41556b;border-color:var(--line);background:#fff}.icon-button{width:34px;min-width:34px;height:34px;padding:0}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat{display:flex;align-items:center;gap:11px;min-height:78px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow)}
+    .stat-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#edf4fd}.stat-value{display:block;font-size:21px;font-weight:800}.stat-label{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+    .panel{overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+    .panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.panel-title{margin:0;font-size:15px}.panel-subtitle{margin:5px 0 0;color:var(--muted);font-size:11px}
+    .filters{display:flex;gap:7px;align-items:center}.search,.filter-select,.filter-date{min-height:36px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#536478;font-size:11px}.search{width:190px}
+    .table-wrap{overflow-x:auto}.table{width:100%;min-width:1120px;border-collapse:collapse}.table th{height:39px;padding:8px 10px;border-bottom:1px solid var(--line);color:#8995a5;font-size:9px;letter-spacing:.04em;text-align:left;text-transform:uppercase}
+    .table td{padding:12px 10px;border-bottom:1px solid #edf0f4;font-size:11px;vertical-align:middle}.table tbody tr:last-child td{border-bottom:0}
+    .task-name{max-width:260px}.task-name strong{display:block;margin-bottom:4px;font-size:12px}.task-name span{display:block;color:var(--muted);line-height:1.45}
+    .badge{display:inline-flex;align-items:center;border-radius:7px;padding:5px 7px;font-size:10px;font-weight:800}.pending{color:#94620d;background:#fff4da}.in_progress{color:#1763b2;background:#eaf3ff}.completed{color:#14836e;background:#e5f6f1}.late{color:#c44c4c}
+    .attachment-link,.submission-link{display:inline-flex;color:var(--blue-dark);text-decoration:none}.attachment-link:hover,.submission-link:hover{text-decoration:underline}
+    .latest-box{max-width:210px}.latest-box strong{display:block;margin-bottom:4px}.latest-note{display:block;margin-top:4px;color:#6d7d90}.resubmitted{display:inline-block;margin-left:5px;padding:2px 5px;border-radius:8px;color:#1763b2;background:#eaf3ff;font-size:9px}
+    .submit-button{min-height:34px;padding:0 9px;border:1px solid #dbe8f5;border-radius:8px;color:var(--blue-dark);background:#f7fbff;font-size:10px;font-weight:800}
+    .admin-actions{display:flex;gap:3px}.row-button{width:30px;height:30px;border:0;border-radius:8px;color:#758398;background:transparent}.row-button:hover{background:var(--blue-soft)}.row-button.delete:hover{color:#c44444;background:#fff0ef}
+    .empty{padding:50px 20px;text-align:center;color:var(--muted)}.empty strong{display:block;margin-bottom:6px;color:#35485e}
+    .setup-note{margin-top:12px;padding:12px;border:1px solid #ffe1a8;border-radius:10px;color:#805c20;background:#fff9ed;font-size:11px;line-height:1.5}.setup-note code{word-break:break-all}
+    .modal-backdrop{position:fixed;z-index:40;inset:0;display:none;place-items:center;padding:16px;background:rgba(18,32,49,.42)}.modal-backdrop.open{display:grid}
+    .modal{width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:16px;background:#fff;box-shadow:0 22px 70px rgba(8,24,42,.25)}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:16px}
+    .modal-body{display:grid;gap:12px;padding:18px 20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{color:#58697e;font-size:11px;font-weight:700}.field input,.field select,.field textarea{width:100%;min-height:39px;padding:8px 10px;border:1px solid #dfe5ec;border-radius:9px;color:var(--ink);background:#fff;font-size:12px}.field textarea{min-height:78px;resize:vertical}
+    .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:0 20px 18px}.help{color:var(--muted);font-size:10px;line-height:1.45}.toast{position:fixed;z-index:50;right:18px;bottom:18px;max-width:380px;padding:12px 15px;border-radius:10px;color:#fff;background:#25384e;box-shadow:var(--shadow);font-size:12px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}.toast.visible{opacity:1;transform:none}.toast.error{background:#a83e3e}
+    @media(max-width:760px){.main{padding:18px 12px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{min-height:68px}.topbar{align-items:flex-start}.topbar-right-label{display:none}.panel-head{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap}.search{flex:1 1 100%;width:auto}.filter-select,.filter-date{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top-actions .primary span{display:none}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Danh sách nhân viên">
+      <div class="brand"><div class="brand-mark">DS</div><div><p class="brand-title">ĐIỀU PHỐI CÔNG VIỆC</p><p class="brand-subtitle">Phòng Dân số, Trẻ em &amp; BTXH</p></div></div>
+      <p class="side-label">Tổng quan</p>
+      <button class="nav-all active" id="allStaffButton" type="button"><span class="avatar">▦</span><span>Tất cả nhân viên</span><span class="person-count" id="staffTotal">0</span></button>
+      <p class="side-label" id="staffLabel">Nhân sự</p>
+      <div class="person-list" id="personList"></div>
+    </aside>
+    <div class="backdrop" id="sidebarBackdrop"></div>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="button secondary icon-button" id="menuButton" type="button" aria-label="Mở danh sách nhân viên">☰</button>
+          <div><p class="eyebrow">Bảng điều hành</p><h1>Nhiệm vụ hằng ngày</h1><p class="date-label" id="todayLabel"></p></div>
+        </div>
+        <div class="top-actions">
+          <button class="button secondary" id="refreshButton" type="button" title="Tải dữ liệu mới">↻ <span class="topbar-right-label">Cập nhật</span></button>
+          <button class="button primary" id="manageButton" type="button">⚙ <span class="topbar-right-label">Quản lý</span></button>
+          <button class="button primary" id="addTaskButton" type="button" hidden>＋ <span>Giao nhiệm vụ</span></button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Thống kê">
+        <article class="stat"><span class="stat-icon">▤</span><div><strong class="stat-value" id="totalTasks">0</strong><span class="stat-label">Tổng nhiệm vụ</span></div></article>
+        <article class="stat"><span class="stat-icon">✓</span><div><strong class="stat-value" id="completedTasks">0</strong><span class="stat-label">Đã hoàn thành</span></div></article>
+        <article class="stat"><span class="stat-icon">◷</span><div><strong class="stat-value" id="activeTasks">0</strong><span class="stat-label">Đang thực hiện</span></div></article>
+        <article class="stat"><span class="stat-icon">!</span><div><strong class="stat-value" id="overdueTasks">0</strong><span class="stat-label">Quá hạn</span></div></article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Nhiệm vụ hằng ngày · Toàn phòng</h2><p class="panel-subtitle" id="taskSubtitle">Tất cả nhiệm vụ và báo cáo mới nhất</p></div>
+          <div class="filters">
+            <input class="search" id="searchInput" type="search" placeholder="Tìm nhiệm vụ...">
+            <input class="filter-date" id="dateFilter" type="date" aria-label="Lọc theo ngày">
+            <select class="filter-select" id="statusFilter" aria-label="Lọc theo trạng thái">
+              <option value="all">Mọi trạng thái</option><option value="pending">Chưa bắt đầu</option><option value="in_progress">Đang thực hiện</option><option value="completed">Hoàn thành</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Nhiệm vụ</th><th>Người thực hiện</th><th>Hạn hoàn thành</th><th>Trạng thái</th><th>File đính kèm</th><th>File người thực hiện</th><th id="actionHeader" hidden>Thao tác</th></tr></thead><tbody id="taskRows"></tbody></table></div>
+      </section>
+      <div class="setup-note" id="setupNote" hidden></div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="loginModal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="modal-head"><h2 id="loginTitle">Đăng nhập quản lý</h2><button class="button secondary icon-button" data-close="loginModal" type="button">✕</button></div>
+      <form id="loginForm"><div class="modal-body">
+        <div class="field"><label for="adminEmail">Email quản lý</label><input id="adminEmail" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="adminPassword">Mật khẩu</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
+        <span class="help">Email và mật khẩu được xác thực tại backend dịch vụ. Chúng không được lưu trong file HTML/JavaScript.</span>
+      </div><div class="modal-foot"><button class="button secondary" data-close="loginModal" type="button">Hủy</button><button class="button primary" type="submit">Đăng nhập</button></div></form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="taskModal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-head"><h2 id="taskModalTitle">Giao nhiệm vụ</h2><button class="button secondary icon-button" data-close="taskModal" type="button">✕</button></div>
+      <form id="taskForm"><div class="modal-body"><input type="hidden" id="taskId">
+        <div class="form-grid">
+          <div class="field full"><label for="taskName">Tên nhiệm vụ *</label><input id="taskName" maxlength="140" required></div>
+          <div class="field"><label for="taskAssignee">Người thực hiện *</label><select id="taskAssignee" required></select></div>
+          <div class="field"><label for="taskDueDate">Ngày hoàn thành *</label><input id="taskDueDate" type="date" required></div>
+          <div class="field full"><label for="taskDescription">Nội dung</label><textarea id="taskDescription" maxlength="700"></textarea></div>
+          <div class="field"><label for="taskStatus">Trạng thái</label><select id="taskStatus"><option value="pending">Chưa bắt đầu</option><option value="in_progress">Đang thực hiện</option><option value="completed">Hoàn thành</option></select></div>
+          <div class="field"><label for="taskAttachment">Link file đính kèm</label><input id="taskAttachment" type="url" placeholder="https://..."></div>
+        </div>
+      </div><div class="modal-foot"><button class="button secondary" data-close="taskModal" type="button">Hủy</button><button class="button primary" type="submit">Lưu nhiệm vụ</button></div></form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // ===================== CẤU HÌNH DUY NHẤT CẦN ĐIỀN =====================
+    // Mọi link bên dưới phải được người dùng công khai truy cập an toàn.
+    // Không đặt email/mật khẩu hoặc bí mật trong phần cấu hình này.
+    const CONFIG = Object.freeze({
+      // Apps Script: GET công khai, trả JSON {staff,tasks,submissions}.
+      PUBLIC_API_URL: "https://script.google.com/macros/s/AKfycbztHkvIvnOnzR54WS-0TJz2BkQXtagWR9Dx5e9vclc9j5IhRuZr9j-czW3rPhHKLwucmw/exec",
+      // Apps Script: POST xác thực và quản lý dữ liệu.
+      ADMIN_AUTH_URL: "https://script.google.com/macros/s/AKfycbztHkvIvnOnzR54WS-0TJz2BkQXtagWR9Dx5e9vclc9j5IhRuZr9j-czW3rPhHKLwucmw/exec",
+      ADMIN_MUTATION_URL: "https://script.google.com/macros/s/AKfycbztHkvIvnOnzR54WS-0TJz2BkQXtagWR9Dx5e9vclc9j5IhRuZr9j-czW3rPhHKLwucmw/exec",
+      // Google Form nộp/nộp lại báo cáo.
+      GOOGLE_FORM_URL: "https://docs.google.com/forms/d/e/1FAIpQLSdsTuKoQflqu6vDUQ54FnGQqZij-JWxk_fR9Z0R0Et34gperQ/viewform",
+      // Tùy chọn pre-fill Google Form. Để trống khi không dùng.
+      FORM_ENTRY_NAMES: { staff:"", task:"", submitType:"", content:"" },
+      // Tự làm mới dữ liệu (giây).
+      AUTO_REFRESH_SECONDS: 120
+    });
+    // ===================== KẾT THÚC CẤU HÌNH ==============================
+
+    const state = { staff:[], tasks:[], submissions:[], selectedStaff:"all", isAdmin:false, token:"", loading:false };
+    const statusLabels = {pending:"Chưa bắt đầu",in_progress:"Đang thực hiện",completed:"Hoàn thành"};
+    const dateFormatter = new Intl.DateTimeFormat("vi-VN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    let toastTimer, refreshTimer;
+    const $ = s => document.querySelector(s);
+    const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    const displayDate = v => { if(!v)return "Chưa đặt"; const d=new Date(v.length===10?`${v}T00:00:00`:v); return isNaN(d)?esc(v):new Intl.DateTimeFormat("vi-VN").format(d); };
+    const initials = name => { const p=String(name||"").trim().split(/\s+/).filter(Boolean); return p.length>1?`${p[p.length-2][0]}${p[p.length-1][0]}`.toUpperCase(): (p[0]?.slice(0,2)||"NV").toUpperCase(); };
+    const parseArray = value => Array.isArray(value)?value:(typeof value==="string"&&value.trim()?value.split(/[;,|]/).map(v=>v.trim()).filter(Boolean):[]);
+    const safeUrl = value => { try { const u=new URL(String(value||"")); return ["https:","http:"].includes(u.protocol)?u.href:""; } catch{return "";} };
+    const isOverdue = t => t.status!=="completed"&&t.dueDate&&t.dueDate<todayISO();
+
+    function toast(message,error=false){ const el=$("#toast");el.textContent=message;el.classList.toggle("error",error);el.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("visible"),3200); }
+    function closeModal(id){$("#"+id).classList.remove("open")}
+    function openModal(id){$("#"+id).classList.add("open")}
+
+    async function loadData(){
+      if(state.loading)return; state.loading=true; $("#refreshButton").disabled=true;
+      try{
+        if(!CONFIG.PUBLIC_API_URL){
+          state.staff=[];state.tasks=[];state.submissions=[];
+          $("#setupNote").hidden=false;
+          $("#setupNote").innerHTML=`Chưa cấu hình nguồn dữ liệu chung. Dán <code>PUBLIC_API_URL</code> của Apps Script vào phần cấu hình đầu file. Khi chưa có dữ liệu, bảng công khai vẫn không yêu cầu đăng nhập.`;
+          render();
+          return;
+        }
+        const response=await fetch(CONFIG.PUBLIC_API_URL,{cache:"no-store",credentials:"omit"});
+        if(!response.ok)throw new Error(`Không thể tải dữ liệu (${response.status})`);
+        const data=await response.json();
+        state.staff=(Array.isArray(data.staff)?data.staff:[]).filter(p=>p&&p.active!==false&&p.name).map(p=>({id:String(p.id||p.name),name:String(p.name)}));
+        state.tasks=(Array.isArray(data.tasks)?data.tasks:[]).map(normalizeTask);
+        state.submissions=(Array.isArray(data.submissions)?data.submissions:[]).map(normalizeSubmission);
+        if(state.selectedStaff!=="all"&&!state.staff.some(p=>p.id===state.selectedStaff))state.selectedStaff="all";
+        $("#setupNote").hidden=true;
+      }catch(error){toast(error.message,true);$("#setupNote").hidden=false;$("#setupNote").textContent="Không tải được dữ liệu chung. Kiểm tra PUBLIC_API_URL và quyền truy cập công khai của Apps Script."; }
+      finally{state.loading=false;$("#refreshButton").disabled=false;render();}
+    }
+    function normalizeTask(t){
+      return {id:String(t.id||t.taskId||crypto.randomUUID()),title:String(t.title||t.name||"Không có tên"),assignee:String(t.assigneeId||t.assignee||""),dueDate:String(t.dueDate||t.date||""),status:["pending","in_progress","completed"].includes(t.status)?t.status:"pending",description:String(t.description||""),attachmentUrl:safeUrl(t.attachmentUrl||t.fileAttachmentUrl||t.attachment||"")};
+    }
+    function normalizeSubmission(s){
+      return {id:String(s.id||""),taskId:String(s.taskId||s.task||""),staffId:String(s.staffId||s.staff||""),staffName:String(s.staffName||s.staffNameText||""),submittedAt:String(s.submittedAt||s.timestamp||""),submissionType:String(s.submissionType||s.type||"Nộp lần đầu"),content:String(s.content||""),fileUrl:safeUrl(s.fileUrl||s.file||"")};
+    }
+
+    function latestSubmission(taskId,staffId){
+      const rows=state.submissions.filter(s=>s.taskId===taskId&&(!staffId||s.staffId===staffId||s.staffName===staffId)).sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
+      return rows.length?{latest:rows[0],count:rows.length}:null;
+    }
+
+    function render(){
+      $("#todayLabel").textContent=dateFormatter.format(new Date());
+      renderStaff();renderStats();renderRows();
+      $("#staffTotal").textContent=state.staff.length;
+      $("#staffLabel").textContent=`Nhân sự · ${state.staff.length} người`;
+      $("#addTaskButton").hidden=!state.isAdmin;
+      $("#actionHeader").hidden=!state.isAdmin;
+    }
+
+    function renderStaff(){
+      $("#personList").innerHTML=state.staff.map(p=>{
+        const count=state.tasks.filter(t=>t.assignee===p.id&&t.status!=="completed").length;
+        return `<button class="person-button ${state.selectedStaff===p.id?"active":""}" type="button" data-staff="${esc(p.id)}" aria-pressed="${state.selectedStaff===p.id}"><span class="avatar">${esc(initials(p.name))}</span><span class="person-name">${esc(p.name)}</span><span class="person-count">${count}</span></button>`;
+      }).join("");
+      $("#allStaffButton").classList.toggle("active",state.selectedStaff==="all");
+    }
+
+    function renderStats(){
+      let tasks=state.tasks;
+      if(state.selectedStaff!=="all")tasks=tasks.filter(t=>t.assignee===state.selectedStaff);
+      $("#totalTasks").textContent=tasks.length;
+      $("#completedTasks").textContent=tasks.filter(t=>t.status==="completed").length;
+      $("#activeTasks").textContent=tasks.filter(t=>t.status==="in_progress").length;
+      $("#overdueTasks").textContent=tasks.filter(isOverdue).length;
+    }
+
+    function buildFormUrl(task){
+      if(!CONFIG.GOOGLE_FORM_URL)return "";
+      const u=new URL(CONFIG.GOOGLE_FORM_URL);
+      const staff=state.staff.find(p=>p.id===task.assignee);
+      const entries=CONFIG.FORM_ENTRY_NAMES;
+      if(entries.staff&&staff)u.searchParams.set(entries.staff,staff.name);
+      if(entries.task)u.searchParams.set(entries.task,task.title);
+      if(entries.submitType)u.searchParams.set(entries.submitType,"Nộp lần đầu");
+      if(entries.content&&task.description)u.searchParams.set(entries.content,task.description);
+      return u.href;
+    }
+
+    function renderRows(){
+      const query=$("#searchInput").value.trim().toLocaleLowerCase("vi");
+      const status=$("#statusFilter").value;
+      const date=$("#dateFilter").value;
+      let tasks=state.tasks.filter(t=>{
+        const staffMatch=state.selectedStaff==="all"||t.assignee===state.selectedStaff;
+        const statusMatch=status==="all"||t.status===status;
+        const dateMatch=!date||t.dueDate===date;
+        const queryMatch=!query||`${t.title} ${t.description||""}`.toLocaleLowerCase("vi").includes(query);
+        return staffMatch&&statusMatch&&dateMatch&&queryMatch;
+      }).sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
+      const selected=state.selectedStaff==="all"?"Toàn phòng":(state.staff.find(p=>p.id===state.selectedStaff)?.name||"Nhân sự");
+      $("#taskSubtitle").textContent=`${selected} · ${tasks.length} nhiệm vụ`;
+      if(!tasks.length){$("#taskRows").innerHTML=`<tr><td colspan="${state.isAdmin?7:6}" class="empty"><strong>${state.tasks.length?"Không tìm thấy nhiệm vụ phù hợp":"Chưa có nhiệm vụ"}</strong><span>Thay đổi bộ lọc hoặc chờ nguồn dữ liệu cập nhật.</span></td></tr>`;return;}
+      $("#taskRows").innerHTML=tasks.map(t=>{
+        const staff=state.staff.find(p=>p.id===t.assignee);
+        const latest=latestSubmission(t.id,t.assignee);
+        const attachment=safeUrl(t.attachmentUrl)?`<a class="attachment-link" href="${esc(safeUrl(t.attachmentUrl))}" target="_blank" rel="noopener noreferrer">↧ Tải file mẫu</a>`:"<span class=\"help\">Chưa gắn file</span>";
+        let submission="<span class=\"help\">Chưa nộp</span>";
+        if(latest){
+          const file=latest.latest.fileUrl?`<a class="submission-link" href="${esc(latest.latest.fileUrl)}" target="_blank" rel="noopener noreferrer">Mở bản nộp</a>`:"";
+          submission=`<div class="latest-box"><strong>${esc(latest.latest.staffName||staff?.name||"Người thực hiện")}${latest.count>1?'<span class="resubmitted">Đã nộp lại</span>':""}</strong><span class="latest-note">${esc(displayDate(latest.latest.submittedAt))}</span>${file?`<br>${file}`:""}</div>`;
+        }
+        const formUrl=buildFormUrl(t);
+        const submitButton=formUrl?`<button class="submit-button" type="button" data-submit="${esc(t.id)}">${latest?"Nộp lại báo cáo":"Nộp báo cáo"}</button>`:`<button class="submit-button" type="button" data-submit="${esc(t.id)}">Nộp báo cáo</button>`;
+        const actions=state.isAdmin?`<td><div class="admin-actions"><button class="row-button" type="button" data-edit="${esc(t.id)}" title="Sửa" aria-label="Sửa">✎</button><button class="row-button delete" type="button" data-delete="${esc(t.id)}" title="Xóa" aria-label="Xóa">⌫</button></div></td>`:"";
+        return `<tr><td class="task-name"><strong>${esc(t.title)}</strong><span>${esc(t.description||"Không có mô tả")}</span></td><td>${esc(staff?.name||"Chưa phân công")}</td><td class="${isOverdue(t)?"late":""}">${esc(displayDate(t.dueDate))}${isOverdue(t)?"<br><strong>Quá hạn</strong>":""}</td><td><span class="badge ${esc(t.status)}">${esc(statusLabels[t.status]||t.status)}</span></td><td>${attachment}</td><td>${submission}<br>${submitButton}</td>${actions}</tr>`;
+      }).join("");
+    }
+
+    function setAdminMode(enabled,token=""){
+      state.isAdmin=enabled;state.token=enabled?token:"";
+      // Không lưu email/mật khẩu. Phiên quản lý chỉ nằm trong bộ nhớ trang.
+      render();
+      $("#manageButton").textContent=enabled?"Thoát quản lý":"⚙ Quản lý";
+    }
+
+    function openTaskForm(task){
+      $("#taskForm").reset();$("#taskId").value=task?.id||"";$("#taskModalTitle").textContent=task?"Chỉnh sửa nhiệm vụ":"Giao nhiệm vụ";
+      $("#taskName").value=task?.title||"";$("#taskDueDate").value=task?.dueDate||todayISO();$("#taskDescription").value=task?.description||"";$("#taskStatus").value=task?.status||"pending";$("#taskAttachment").value=task?.attachmentUrl||"";
+      $("#taskAssignee").innerHTML=state.staff.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+      if(task?.assignee)$("#taskAssignee").value=task.assignee;
+      openModal("taskModal");
+    }
+
+    async function adminLogin(event){
+      event.preventDefault();
+      if(!CONFIG.ADMIN_AUTH_URL){toast("Chưa cấu hình ADMIN_AUTH_URL trên backend.",true);return;}
+      try{
+        const response=await fetch(CONFIG.ADMIN_AUTH_URL,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",body:JSON.stringify({email:$("#adminEmail").value.trim(),password:$("#adminPassword").value})});
+        const data=await response.json();
+        if(!response.ok||!data.token)throw new Error(data.message||"Đăng nhập thất bại.");
+        $("#adminPassword").value="";
+        closeModal("loginModal");setAdminMode(true,data.token);toast("Đã vào chế độ quản lý.");
+      }catch(error){toast(error.message,true);}
+    }
+
+    async function mutateTask(action,task){
+      if(!CONFIG.ADMIN_MUTATION_URL){toast("Chưa cấu hình ADMIN_MUTATION_URL.",true);return;}
+      const response=await fetch(CONFIG.ADMIN_MUTATION_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${state.token}`},credentials:"omit",body:JSON.stringify({action,task})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||data.ok===false)throw new Error(data.message||"Không thể lưu thay đổi.");
+    }
+
+    async function saveTask(event){
+      event.preventDefault();
+      if(!state.isAdmin)return;
+      const id=$("#taskId").value;
+      const task={id:id||undefined,title:$("#taskName").value.trim(),assignee:$("#taskAssignee").value,dueDate:$("#taskDueDate").value,description:$("#taskDescription").value.trim(),status:$("#taskStatus").value,attachmentUrl:safeUrl($("#taskAttachment").value)};
+      try{await mutateTask(id?"update":"create",task);closeModal("taskModal");await loadData();toast(id?"Đã cập nhật nhiệm vụ.":"Đã giao nhiệm vụ.");}catch(error){toast(error.message,true);}
+    }
+
+    function bindEvents(){
+      $("#allStaffButton").addEventListener("click",()=>{state.selectedStaff="all";$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");render();});
+      $("#personList").addEventListener("click",e=>{const b=e.target.closest("[data-staff]");if(!b)return;state.selectedStaff=b.dataset.staff;$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");render();});
+      $("#menuButton").addEventListener("click",()=>{$("#sidebar").classList.toggle("open");$("#sidebarBackdrop").classList.toggle("open");});
+      $("#sidebarBackdrop").addEventListener("click",()=>{$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");});
+      ["searchInput","statusFilter","dateFilter"].forEach(id=>$("#"+id).addEventListener(id==="searchInput"?"input":"change",renderRows));
+      $("#refreshButton").addEventListener("click",loadData);
+      $("#manageButton").addEventListener("click",()=>{if(state.isAdmin){setAdminMode(false);toast("Đã thoát chế độ quản lý.");}else openModal("loginModal");});
+      $("#loginForm").addEventListener("submit",adminLogin);
+      $("#addTaskButton").addEventListener("click",()=>openTaskForm());
+      $("#taskForm").addEventListener("submit",saveTask);
+      document.addEventListener("click",async e=>{
+        const close=e.target.closest("[data-close]");if(close)closeModal(close.dataset.close);
+        if(e.target.classList.contains("modal-backdrop"))e.target.classList.remove("open");
+        const submit=e.target.closest("[data-submit]");
+        if(submit){const t=state.tasks.find(x=>x.id===submit.dataset.submit);if(!t)return;const u=buildFormUrl(t);if(u)window.open(u,"_blank","noopener,noreferrer");else toast("Chưa cấu hình Google Form nộp báo cáo.",true);}
+        const edit=e.target.closest("[data-edit]");if(edit&&state.isAdmin)openTaskForm(state.tasks.find(t=>t.id===edit.dataset.edit));
+        const del=e.target.closest("[data-delete]");
+        if(del&&state.isAdmin){const t=state.tasks.find(x=>x.id===del.dataset.delete);if(t&&confirm(`Xóa nhiệm vụ “${t.title}”?`)){try{await mutateTask("delete",{id:t.id});await loadData();toast("Đã xóa nhiệm vụ.");}catch(error){toast(error.message,true);}}}
+      });
+      document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.querySelectorAll(".modal-backdrop.open").forEach(m=>m.classList.remove("open"));$("#sidebar").classList.remove("open");$("#sidebarBackdrop").classList.remove("open");}});
+    }
+
+    $("#todayLabel").textContent=dateFormatter.format(new Date());
+    bindEvents();loadData();
+    if(CONFIG.AUTO_REFRESH_SECONDS>0)refreshTimer=setInterval(loadData,CONFIG.AUTO_REFRESH_SECONDS*1000);
+  })();
+  </script>
+</body>
+</html>
