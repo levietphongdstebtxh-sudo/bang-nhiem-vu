@@ -31,7 +31,7 @@
     .topbar-left{display:flex;align-items:center;gap:9px}.eyebrow{margin:0 0 4px;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
     h1{margin:0;font-size:clamp(22px,2.5vw,30px);letter-spacing:-.035em}.date-label{margin:6px 0 0;color:var(--muted);font-size:13px}
     .top-actions{display:flex;gap:7px}.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid transparent;border-radius:10px;font-size:13px;font-weight:750}
-    .week-calendar{flex:1;min-width:300px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}.week-calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.week-calendar-title{margin:0;font-size:14px}.week-calendar-range{margin:3px 0 0;color:var(--muted);font-size:11px}.week-calendar-controls{display:flex;align-items:center;gap:4px}.calendar-nav{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;color:#526478;background:#fff}.calendar-add{min-height:30px;padding:0 8px;border:1px solid #dbe8f5;border-radius:8px;color:var(--blue-dark);background:#f7fbff;font-size:11px;font-weight:750}.calendar-events{display:grid;gap:5px;max-height:88px;margin-top:8px;overflow:auto}.calendar-event{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:8px;align-items:start;padding:5px 7px;border-radius:8px;background:#f7f9fc;font-size:11px}.calendar-event-time{color:var(--blue-dark);font-weight:750;white-space:nowrap}.calendar-event-main strong{display:block;font-size:12px}.calendar-event-meta{display:block;margin-top:2px;color:var(--muted);line-height:1.35}.calendar-event-actions{display:flex;gap:2px}.calendar-empty{margin:0;color:var(--muted);font-size:11px}.participant-checks{display:flex;flex-wrap:wrap;gap:7px;max-height:120px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}.participant-check{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border-radius:7px;background:#f7f9fc;font-size:11px}
+    .week-calendar{flex:1 0 100%;min-width:0;order:3;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}.week-calendar-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.week-calendar-title{margin:0;font-size:14px}.week-calendar-range{margin:3px 0 0;color:var(--muted);font-size:12px}.week-calendar-controls{display:flex;align-items:center;gap:4px}.calendar-nav{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;color:#526478;background:#fff}.calendar-add{min-height:30px;padding:0 8px;border:1px solid #dbe8f5;border-radius:8px;color:var(--blue-dark);background:#f7fbff;font-size:11px;font-weight:750}.calendar-events{display:grid;gap:7px;margin-top:10px}.calendar-event{display:grid;grid-template-columns:125px minmax(0,1fr) auto;gap:12px;align-items:start;min-width:0;padding:10px 12px;border-radius:9px;background:#f7f9fc;font-size:12px}.calendar-event-time{color:var(--blue-dark);font-weight:750;line-height:1.5}.calendar-event-main{min-width:0}.calendar-event-main strong{display:block;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.calendar-event-meta{display:grid;gap:3px;margin-top:4px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}.calendar-event-actions{display:flex;gap:2px}.calendar-empty{margin:0;color:var(--muted);font-size:12px}.participant-checks{display:flex;flex-wrap:wrap;gap:7px;max-height:120px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}.participant-check{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border-radius:7px;background:#f7f9fc;font-size:11px}
     .primary{color:#fff;background:var(--blue);box-shadow:0 4px 10px rgba(40,116,208,.17)}.secondary{color:#41556b;border-color:var(--line);background:#fff}.icon-button{width:34px;min-width:34px;height:34px;padding:0}
     .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat{display:flex;align-items:center;gap:11px;min-height:78px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow)}
     .stat-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#edf4fd}.stat-value{display:block;font-size:22px;font-weight:800}.stat-label{display:block;margin-top:4px;color:var(--muted);font-size:11px}
@@ -54,8 +54,8 @@
     .modal{width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:16px;background:#fff;box-shadow:0 22px 70px rgba(8,24,42,.25)}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:16px}
     .modal-body{display:grid;gap:12px;padding:18px 20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{color:#58697e;font-size:11px;font-weight:700}.field input,.field select,.field textarea{width:100%;min-height:39px;padding:8px 10px;border:1px solid #dfe5ec;border-radius:9px;color:var(--ink);background:#fff;font-size:12px}.field textarea{min-height:78px;resize:vertical}
     .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:0 20px 18px}.help{color:var(--muted);font-size:10px;line-height:1.45}.toast{position:fixed;z-index:50;right:18px;bottom:18px;max-width:380px;padding:12px 15px;border-radius:10px;color:#fff;background:#25384e;box-shadow:var(--shadow);font-size:12px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.18s}.toast.visible{opacity:1;transform:none}.toast.error{background:#a83e3e}
-    @media(max-width:900px){.topbar{flex-wrap:wrap}.week-calendar{order:3;flex:1 0 100%}}
-    @media(max-width:760px){.main{padding:18px 12px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{min-height:68px}.topbar{align-items:flex-start}.topbar-right-label{display:none}.panel-head{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap}.search{flex:1 1 100%;width:auto}.filter-select,.filter-date{flex:1}.form-grid,.profile-grid{grid-template-columns:1fr 1fr}.field.full{grid-column:auto}.top-actions .primary span{display:none}.calendar-event{grid-template-columns:65px minmax(0,1fr)}.calendar-event-actions{grid-column:2}.week-calendar-controls{flex-wrap:wrap;justify-content:flex-end}}
+    .topbar{flex-wrap:wrap}.topbar-left{flex:1 1 auto}.top-actions{order:2}
+    @media(max-width:760px){.main{padding:18px 12px 30px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{min-height:68px}.topbar{align-items:flex-start}.topbar-right-label{display:none}.panel-head{align-items:flex-start;flex-direction:column}.filters{width:100%;flex-wrap:wrap}.search{flex:1 1 100%;width:auto}.filter-select,.filter-date{flex:1}.form-grid,.profile-grid{grid-template-columns:1fr 1fr}.field.full{grid-column:auto}.top-actions .primary span{display:none}.calendar-event{grid-template-columns:1fr;gap:5px}.calendar-event-actions{grid-column:1}.week-calendar-controls{flex-wrap:wrap;justify-content:flex-end}}
   </style>
 </head>
 <body>
@@ -220,7 +220,13 @@
     const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     function startOfWeek(date){const day=new Date(date.getFullYear(),date.getMonth(),date.getDate());day.setDate(day.getDate()-(day.getDay()+6)%7);return day;}
     const localISO = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
-    const shortDate = value => new Intl.DateTimeFormat("vi-VN",{day:"2-digit",month:"2-digit"}).format(new Date(`${value}T00:00:00`));
+    const shortDate = value => { const match=String(value||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return match?`${match[3]}/${match[2]}/${match[1]}`:""; };
+    const normalizeCalendarTime = value => {
+      if(value instanceof Date&&!isNaN(value))return `${String(value.getHours()).padStart(2,"0")}:${String(value.getMinutes()).padStart(2,"0")}`;
+      const text=String(value||"").trim();
+      const match=text.match(/(?:^|T|\s)(\d{1,2}):(\d{2})(?::\d{2})?/);
+      return match?`${match[1].padStart(2,"0")}:${match[2]}`:text;
+    };
     const displayDate = v => { if(!v)return "Chưa đặt"; const d=new Date(v.length===10?`${v}T00:00:00`:v); return isNaN(d)?esc(v):new Intl.DateTimeFormat("vi-VN").format(d); };
     const initials = name => { const p=String(name||"").trim().split(/\s+/).filter(Boolean); return p.length>1?`${p[p.length-2][0]}${p[p.length-1][0]}`.toUpperCase(): (p[0]?.slice(0,2)||"NV").toUpperCase(); };
     const parseArray = value => Array.isArray(value)?value:(typeof value==="string"&&value.trim()?value.split(/[;,|]/).map(v=>v.trim()).filter(Boolean):[]);
@@ -297,7 +303,7 @@
     function normalizeCalendarEvent(event){
       const rawDate=event.date||event["Ngày"]||"";
       const date=rawDate instanceof Date?localISO(rawDate):String(rawDate).slice(0,10);
-      return {id:String(event.id||event.ID||""),date,title:String(event.title||event["Nội dung"]||""),startTime:String(event.startTime||event["Giờ bắt đầu"]||""),endTime:String(event.endTime||event["Giờ kết thúc"]||""),participants:parseArray(event.participants||event["Người tham gia"]),location:String(event.location||event["Địa điểm"]||""),note:String(event.note||event["Ghi chú"]||"")};
+      return {id:String(event.id||event.ID||""),date,title:String(event.title||event["Nội dung"]||""),startTime:normalizeCalendarTime(event.startTime||event["Giờ bắt đầu"]||""),endTime:normalizeCalendarTime(event.endTime||event["Giờ kết thúc"]||""),participants:parseArray(event.participants||event["Người tham gia"]),location:String(event.location||event["Địa điểm"]||""),note:String(event.note||event["Ghi chú"]||"")};
     }
 
     function latestSubmission(taskId,staffId,taskTitle){
@@ -319,14 +325,14 @@
 
     function renderCalendar(){
       const end=new Date(state.weekStart);end.setDate(end.getDate()+6);
-      $("#calendarWeekRange").textContent=`${shortDate(localISO(state.weekStart))} – ${shortDate(localISO(end))} ${end.getFullYear()}`;
+      $("#calendarWeekRange").textContent=`${shortDate(localISO(state.weekStart))} – ${shortDate(localISO(end))}`;
       const startISO=localISO(state.weekStart),endISO=localISO(end);
       const events=state.calendarEvents.filter(event=>event.date>=startISO&&event.date<=endISO).sort((a,b)=>a.date.localeCompare(b.date)||a.startTime.localeCompare(b.startTime));
       if(!events.length){$("#calendarEvents").innerHTML='<p class="calendar-empty">Chưa có lịch công tác trong tuần này.</p>';return;}
       $("#calendarEvents").innerHTML=events.map(event=>{
         const time=event.startTime?(event.endTime?`${event.startTime}–${event.endTime}`:event.startTime):event.endTime||"Cả ngày";
         const participants=event.participants.length?`Người tham gia: ${esc(event.participants.join(", "))}`:"Chưa ghi người tham gia";
-        const details=[participants,event.location?`Địa điểm: ${esc(event.location)}`:"",event.note?esc(event.note):""].filter(Boolean).join(" · ");
+        const details=[participants,event.location?`Địa điểm: ${esc(event.location)}`:"",event.note?`Ghi chú: ${esc(event.note)}`:""].filter(Boolean).map(detail=>`<span>${detail}</span>`).join("");
         const actions=state.isAdmin?`<span class="calendar-event-actions"><button class="row-button" type="button" data-edit-calendar="${esc(event.id)}" aria-label="Sửa lịch">✎</button><button class="row-button delete" type="button" data-delete-calendar="${esc(event.id)}" aria-label="Xóa lịch">⌫</button></span>`:"";
         return `<article class="calendar-event"><span class="calendar-event-time">${esc(shortDate(event.date))}<br>${esc(time)}</span><span class="calendar-event-main"><strong>${esc(event.title)}</strong><span class="calendar-event-meta">${details}</span></span>${actions}</article>`;
       }).join("");

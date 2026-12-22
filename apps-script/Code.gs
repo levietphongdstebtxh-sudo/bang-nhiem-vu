@@ -360,13 +360,22 @@ function readCalendarEvents_() {
     date: row[1] instanceof Date
       ? Utilities.formatDate(row[1], Session.getScriptTimeZone(), 'yyyy-MM-dd')
       : String(row[1]).slice(0, 10),
-    startTime: String(row[2] || ''),
-    endTime: String(row[3] || ''),
+    startTime: calendarTimeValue_(row[2]),
+    endTime: calendarTimeValue_(row[3]),
     title: String(row[4] || ''),
     participants: String(row[5] || '').split(',').map(name => name.trim()).filter(Boolean),
     location: String(row[6] || ''),
     note: String(row[7] || '')
   }));
+}
+
+function calendarTimeValue_(value) {
+  if (value instanceof Date) {
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), 'HH:mm');
+  }
+  const text = String(value || '').trim();
+  const match = text.match(/(?:^|T|\s)(\d{1,2}):(\d{2})(?::\d{2})?/);
+  return match ? ('0' + match[1]).slice(-2) + ':' + match[2] : text;
 }
 
 function getCalendarSheet_() {
