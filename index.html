@@ -42,6 +42,7 @@
     .table td{padding:12px 10px;border-bottom:1px solid #edf0f4;font-size:11px;vertical-align:middle}.table tbody tr:last-child td{border-bottom:0}
     .task-name{max-width:260px}.task-name strong{display:block;margin-bottom:4px;font-size:12px}.task-name span{display:block;color:var(--muted);line-height:1.45}
     .badge{display:inline-flex;align-items:center;border-radius:7px;padding:5px 7px;font-size:10px;font-weight:800}.pending{color:#94620d;background:#fff4da}.in_progress{color:#1763b2;background:#eaf3ff}.completed{color:#14836e;background:#e5f6f1}.late{color:#c44c4c}
+    .due-date{color:#1d2b3a}.due-soon{color:#c44c4c}.due-completed{color:#2874d0}.completion-note{display:block;margin-top:4px;font-size:10px;font-weight:750}.completion-check{display:inline-flex;align-items:center;gap:4px;margin-left:5px;color:#52667c;font-size:10px;vertical-align:middle}.completion-check input{width:14px;height:14px;margin:0;accent-color:#2874d0}
     .attachment-link,.submission-link{display:inline-flex;color:var(--blue-dark);text-decoration:none}.attachment-link:hover,.submission-link:hover{text-decoration:underline}
     .latest-box{max-width:210px}.latest-box strong{display:block;margin-bottom:4px}.latest-note{display:block;margin-top:4px;color:#6d7d90}.resubmitted{display:inline-block;margin-left:5px;padding:2px 5px;border-radius:8px;color:#1763b2;background:#eaf3ff;font-size:9px}
     .submit-button{min-height:34px;padding:0 9px;border:1px solid #dbe8f5;border-radius:8px;color:var(--blue-dark);background:#f7fbff;font-size:10px;font-weight:800}
@@ -193,6 +194,17 @@
     const parseArray = value => Array.isArray(value)?value:(typeof value==="string"&&value.trim()?value.split(/[;,|]/).map(v=>v.trim()).filter(Boolean):[]);
     const safeUrl = value => { try { const u=new URL(String(value||"")); return ["https:","http:"].includes(u.protocol)?u.href:""; } catch{return "";} };
     const isOverdue = t => t.status!=="completed"&&t.dueDate&&t.dueDate<todayISO();
+    const daysUntilDue = task => {
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDate||""))return null;
+      const [year,month,day]=task.dueDate.split("-").map(Number);
+      const today=todayISO().split("-").map(Number);
+      return (Date.UTC(year,month-1,day)-Date.UTC(today[0],today[1]-1,today[2]))/86400000;
+    };
+    const isDueSoon = task => { const days=daysUntilDue(task);return task.status!=="completed"&&(days!==null&&(days<0||days<=2)); };
+    const completionLabel = task => {
+      if(task.status!=="completed"||!task.completionAt||!task.dueDate)return "";
+      return task.completionAt.slice(0,10)<=task.dueDate?"Hoàn thành đúng hạn":"Hoàn thành quá hạn";
+    };
 
     function toast(message,error=false){ const el=$("#toast");el.textContent=message;el.classList.toggle("error",error);el.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("visible"),3200); }
     function closeModal(id){$("#"+id).classList.remove("open")}
@@ -242,16 +254,17 @@
         status:statusLabels[sourceStatus]?sourceStatus:(statusMap[sourceStatus]||"pending"),
         description:String(t.description||t["Nội dung"]||""),
         attachmentUrl:safeUrl(t.attachmentUrl||t.fileAttachmentUrl||t.attachment||t["File đính kèm"]||""),
-        resultUrl:safeUrl(t.resultUrl||t["File người thực hiện"]||"")
+        resultUrl:safeUrl(t.resultUrl||t["File người thực hiện"]||""),
+        completionAt:String(t.completionAt||t["Thời điểm hoàn thành"]||"")
       };
     }
     function normalizeSubmission(s){
-      return {id:String(s.id||""),taskId:String(s.taskId||s.task||""),staffId:String(s.staffId||s.staff||""),staffName:String(s.staffName||s.staffNameText||""),submittedAt:String(s.submittedAt||s.timestamp||""),submissionType:String(s.submissionType||s.type||"Nộp lần đầu"),content:String(s.content||""),fileUrl:safeUrl(s.fileUrl||s.file||"")};
+      return {id:String(s.id||""),taskId:String(s.taskId||s.task||""),taskTitle:String(s.taskTitle||""),staffId:String(s.staffId||s.staff||""),staffName:String(s.staffName||s.staffNameText||""),submittedAt:String(s.submittedAt||s.timestamp||""),submissionType:String(s.submissionType||s.type||"Nộp lần đầu"),content:String(s.content||""),fileUrl:safeUrl(s.fileUrl||s.file||""),submissionCount:Number(s.submissionCount||1)};
     }
 
-    function latestSubmission(taskId,staffId){
-      const rows=state.submissions.filter(s=>s.taskId===taskId&&(!staffId||s.staffId===staffId||s.staffName===staffId)).sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
-      return rows.length?{latest:rows[0],count:rows.length}:null;
+    function latestSubmission(taskId,staffId,taskTitle){
+      const rows=state.submissions.filter(s=>(s.taskId===taskId||s.taskTitle===taskTitle)&&(!staffId||s.staffId===staffId||s.staffName===staffId)).sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
+      return rows.length?{latest:rows[0],count:Math.max(rows.length,rows[0].submissionCount||1)}:null;
     }
 
     function render(){
@@ -324,7 +337,7 @@
       if(!tasks.length){$("#taskRows").innerHTML=`<tr><td colspan="${state.isAdmin?7:6}" class="empty"><strong>${state.tasks.length?"Không tìm thấy nhiệm vụ phù hợp":"Chưa có nhiệm vụ"}</strong><span>Thay đổi bộ lọc hoặc chờ nguồn dữ liệu cập nhật.</span></td></tr>`;return;}
       $("#taskRows").innerHTML=tasks.map(t=>{
         const staff=state.staff.find(p=>p.id===t.assignee);
-        const latest=latestSubmission(t.id,t.assignee);
+        const latest=latestSubmission(t.id,t.assignee,t.title);
         const attachment=safeUrl(t.attachmentUrl)?`<a class="attachment-link" href="${esc(safeUrl(t.attachmentUrl))}" target="_blank" rel="noopener noreferrer">↧ Tải file mẫu</a>`:"<span class=\"help\">Chưa gắn file</span>";
         let submission=t.resultUrl?`<div class="latest-box"><strong>${esc(staff?.name||"Người thực hiện")}</strong><br><a class="submission-link" href="${esc(t.resultUrl)}" target="_blank" rel="noopener noreferrer">Mở file đã nộp</a></div>`:"<span class=\"help\">Chưa nộp</span>";
         if(latest){
@@ -334,7 +347,10 @@
         const formUrl=buildFormUrl(t);
         const submitButton=formUrl?`<button class="submit-button" type="button" data-submit="${esc(t.id)}">${latest?"Nộp lại báo cáo":"Nộp báo cáo"}</button>`:`<button class="submit-button" type="button" data-submit="${esc(t.id)}">Nộp báo cáo</button>`;
         const actions=state.isAdmin?`<td><div class="admin-actions"><button class="row-button" type="button" data-edit="${esc(t.id)}" title="Sửa" aria-label="Sửa">✎</button><button class="row-button delete" type="button" data-delete="${esc(t.id)}" title="Xóa" aria-label="Xóa">⌫</button></div></td>`:"";
-        return `<tr><td class="task-name"><strong>${esc(t.title)}</strong><span>${esc(t.description||"Không có mô tả")}</span></td><td>${esc(staff?.name||"Chưa phân công")}</td><td class="${isOverdue(t)?"late":""}">${esc(displayDate(t.dueDate))}${isOverdue(t)?"<br><strong>Quá hạn</strong>":""}</td><td><span class="badge ${esc(t.status)}">${esc(statusLabels[t.status]||t.status)}</span></td><td>${attachment}</td><td>${submission}<br>${submitButton}</td>${actions}</tr>`;
+        const dueClass=t.status==="completed"?"due-completed":isDueSoon(t)?"due-soon":"due-date";
+        const completion=completionLabel(t);
+        const completionCheck=state.isAdmin?`<label class="completion-check" title="Quản lý đánh dấu hoàn thành"><input type="checkbox" data-complete="${esc(t.id)}" aria-label="Đánh dấu hoàn thành: ${esc(t.title)}" ${t.status==="completed"?"checked disabled":""}></label>`:"";
+        return `<tr><td class="task-name"><strong>${esc(t.title)}</strong><span>${esc(t.description||"Không có mô tả")}</span></td><td>${esc(staff?.name||"Chưa phân công")}</td><td class="${dueClass}">${esc(displayDate(t.dueDate))}${isOverdue(t)?"<br><strong>Quá hạn</strong>":""}${completion?`<span class="completion-note">${esc(completion)}</span>`:""}</td><td><span class="badge ${esc(t.status)}">${esc(statusLabels[t.status]||t.status)}</span>${completionCheck}</td><td>${attachment}</td><td>${submission}<br>${submitButton}</td>${actions}</tr>`;
       }).join("");
     }
 
@@ -469,6 +485,19 @@
         if(e.target.classList.contains("modal-backdrop"))e.target.classList.remove("open");
         const submit=e.target.closest("[data-submit]");
         if(submit){const t=state.tasks.find(x=>x.id===submit.dataset.submit);if(!t)return;const u=buildFormUrl(t);if(u)window.open(u,"_blank","noopener,noreferrer");else toast("Chưa cấu hình Google Form nộp báo cáo.",true);}
+        const completion=e.target.closest("[data-complete]");
+        if(completion&&state.isAdmin){
+          const task=state.tasks.find(item=>item.id===completion.dataset.complete);
+          if(task){
+            completion.disabled=true;
+            try{
+              if(!completion.checked){renderRows();return;}
+              await mutateTask("update",{...task,status:"completed"});
+              await loadData();
+              toast("Đã đánh dấu hoàn thành.");
+            }catch(error){completion.checked=!completion.checked;completion.disabled=false;toast(error.message,true);}
+          }
+        }
         const edit=e.target.closest("[data-edit]");if(edit&&state.isAdmin)openTaskForm(state.tasks.find(t=>t.id===edit.dataset.edit));
         const del=e.target.closest("[data-delete]");
         if(del&&state.isAdmin){const t=state.tasks.find(x=>x.id===del.dataset.delete);if(t&&confirm(`Xóa nhiệm vụ “${t.title}”?`)){try{await mutateTask("delete",{id:t.id});await loadData();toast("Đã xóa nhiệm vụ.");}catch(error){toast(error.message,true);}}}

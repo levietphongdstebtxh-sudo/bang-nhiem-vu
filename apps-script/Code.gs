@@ -1,6 +1,14 @@
 const TASKS_SHEET_NAME = 'NhiemVu';
 const STAFF_SHEET_NAME = 'NhanSu';
 const ARCHIVE_SHEET_NAME = 'NhiemVu_Archive';
+const SUBMISSIONS_SHEET_NAME = 'BaoCao';
+const FORM_RESPONSE_HEADERS = {
+  staffName: 'Họ và tên',
+  taskTitle: 'Nhiệm vụ',
+  submissionType: 'Loại nộp',
+  content: 'Nội dung công việc',
+  fileUrl: 'Tải file báo cáo'
+};
 const TASK_HEADERS = [
   'Nhiệm vụ',
   'Người thực hiện',
@@ -8,6 +16,18 @@ const TASK_HEADERS = [
   'Trạng thái',
   'File đính kèm',
   'File người thực hiện'
+];
+const COMPLETED_AT_HEADER = 'Thời điểm hoàn thành';
+const SUBMISSION_HEADERS = [
+  'Mã phản hồi',
+  'Thời điểm nộp',
+  'Dòng nhiệm vụ',
+  'Nhiệm vụ',
+  'Người nộp',
+  'Loại nộp',
+  'Nội dung công việc',
+  'Link file',
+  'Kết quả xác minh'
 ];
 const STAFF_HEADERS = [
   'ID',
@@ -33,7 +53,7 @@ function doGet(e) {
     position: person.position,
     responsibility: person.responsibility
   }));
-  return jsonOut_({ ok: true, staff: visibleStaff, data: tasks });
+  return jsonOut_({ ok: true, staff: visibleStaff, data: tasks, submissions: readLatestSubmissions_() });
 }
 
 function doPost(e) {
@@ -71,6 +91,76 @@ function doPost(e) {
   }
 }
 
+function onFormSubmit(e) {
+  if (!e || !e.range) throw new Error('Form submit event is missing its response row');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    processFormSubmission_(e);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function processFormSubmission_(e) {
+  const responseSheet = e.range.getSheet();
+  const responseRow = e.range.getRow();
+  const headers = responseSheet.getRange(1, 1, 1, responseSheet.getLastColumn()).getValues()[0].map(String);
+  const values = responseSheet.getRange(responseRow, 1, 1, responseSheet.getLastColumn()).getValues()[0];
+  const sourceKey = responseSheet.getSheetId() + ':' + responseRow;
+  const timestampColumn = headers.findIndex(header => ['timestamp', 'dau thoi gian'].includes(normalizeFormHeader_(header)));
+  const submittedAt = timestampColumn < 0 ? null : values[timestampColumn];
+  if (!(submittedAt instanceof Date) || isNaN(submittedAt.getTime())) {
+    throw new Error('The Form response must include a valid timestamp column');
+  }
+
+  const staffName = readFormField_(headers, values, 'staffName', ['họ và tên', 'họ tên', 'tên nhân sự', 'người thực hiện']);
+  const taskTitle = readFormField_(headers, values, 'taskTitle', ['nhiệm vụ', 'công việc']);
+  const submissionType = readFormField_(headers, values, 'submissionType', ['loại nộp', 'hình thức nộp', 'lần nộp']);
+  const content = readFormField_(headers, values, 'content', ['nội dung công việc', 'nội dung']);
+  const fileUrl = safeUrl_(readFormField_(headers, values, 'fileUrl', ['tải file báo cáo', 'file báo cáo', 'tệp báo cáo']));
+  if (!staffName || !taskTitle || !fileUrl) {
+    throw new Error('The Form response needs a staff name, task, and report file');
+  }
+
+  const taskSheet = getOrCreateSheet_(TASKS_SHEET_NAME, TASK_HEADERS);
+  const taskValues = taskSheet.getDataRange().getValues();
+  const matchingRows = taskValues.slice(1).reduce((matches, row, index) => {
+    if (normalizeFormValue_(row[0]) === normalizeFormValue_(taskTitle) &&
+        normalizeFormValue_(row[1]) === normalizeFormValue_(staffName)) {
+      matches.push(index + 2);
+    }
+    return matches;
+  }, []);
+  if (matchingRows.length !== 1) {
+    throw new Error(matchingRows.length
+      ? 'The submitted task title and staff name match more than one task'
+      : 'The submitted staff name does not match the assignee of this task');
+  }
+
+  const taskRow = matchingRows[0];
+  const history = getOrCreateSheet_(SUBMISSIONS_SHEET_NAME, SUBMISSION_HEADERS);
+  const existing = findSubmissionBySource_(history, sourceKey);
+  if (!existing) {
+    history.appendRow([
+      sourceKey,
+      submittedAt,
+      taskRow,
+      String(taskValues[taskRow - 1][0]),
+      String(taskValues[taskRow - 1][1]),
+      submissionType || 'Nộp lần đầu',
+      content,
+      fileUrl,
+      'Đã đối chiếu tên người nộp với người được giao'
+    ]);
+  }
+
+  const completionColumn = ensureColumnHeader_(taskSheet, COMPLETED_AT_HEADER);
+  taskSheet.getRange(taskRow, 4).setValue('Hoàn thành');
+  taskSheet.getRange(taskRow, 6).setValue(fileUrl);
+  taskSheet.getRange(taskRow, completionColumn).setValue(submittedAt);
+}
+
 function login_(body) {
   const properties = PropertiesService.getScriptProperties();
   const adminEmail = properties.getProperty('ADMIN_EMAIL');
@@ -99,6 +189,9 @@ function createTask_(task) {
   validateTask_(task);
   const sheet = getOrCreateSheet_(TASKS_SHEET_NAME, TASK_HEADERS);
   sheet.appendRow(taskToRow_(task));
+  const row = sheet.getLastRow();
+  const completionColumn = ensureColumnHeader_(sheet, COMPLETED_AT_HEADER);
+  if (task.status === 'completed') sheet.getRange(row, completionColumn).setValue(new Date());
   return jsonOut_({ ok: true });
 }
 
@@ -107,7 +200,16 @@ function updateTask_(task) {
   const row = Number(task.id);
   const sheet = getOrCreateSheet_(TASKS_SHEET_NAME, TASK_HEADERS);
   assertExistingRow_(sheet, row);
+  const completionColumn = ensureColumnHeader_(sheet, COMPLETED_AT_HEADER);
+  const existingStatus = sheet.getRange(row, 4).getValue();
+  const existingCompletion = sheet.getRange(row, completionColumn).getValue();
   sheet.getRange(row, 1, 1, TASK_HEADERS.length).setValues([taskToRow_(task)]);
+  const completionAt = task.status !== 'completed'
+    ? ''
+    : isCompletedStatus_(existingStatus) && existingCompletion
+      ? existingCompletion
+      : new Date();
+  sheet.getRange(row, completionColumn).setValue(completionAt);
   return jsonOut_({ ok: true });
 }
 
@@ -115,8 +217,11 @@ function archiveAndDeleteTask_(task) {
   const row = Number(task && task.id);
   const sheet = getOrCreateSheet_(TASKS_SHEET_NAME, TASK_HEADERS);
   assertExistingRow_(sheet, row);
+  const completionColumn = ensureColumnHeader_(sheet, COMPLETED_AT_HEADER);
   const archive = getOrCreateSheet_(ARCHIVE_SHEET_NAME, ['Archived at'].concat(TASK_HEADERS));
+  const archiveCompletionColumn = ensureColumnHeader_(archive, COMPLETED_AT_HEADER);
   archive.appendRow([new Date()].concat(sheet.getRange(row, 1, 1, TASK_HEADERS.length).getValues()[0]));
+  archive.getRange(archive.getLastRow(), archiveCompletionColumn).setValue(sheet.getRange(row, completionColumn).getValue());
   sheet.deleteRow(row);
   return jsonOut_({ ok: true });
 }
@@ -189,18 +294,108 @@ function taskToRow_(task) {
 
 function readTasks_() {
   const sheet = getOrCreateSheet_(TASKS_SHEET_NAME, TASK_HEADERS);
+  ensureColumnHeader_(sheet, COMPLETED_AT_HEADER);
   const values = sheet.getDataRange().getValues();
   if (values.length < 2) return [];
   const headers = values[0].map(String);
   return values.slice(1).map((row, index) => {
     const task = { row: index + 2 };
     headers.forEach((header, column) => {
-      task[header] = row[column] instanceof Date
-        ? row[column].toISOString()
-        : row[column];
+      if (row[column] instanceof Date && header === 'Hạn hoàn thành') {
+        task[header] = Utilities.formatDate(row[column], Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      } else if (row[column] instanceof Date && header === COMPLETED_AT_HEADER) {
+        task[header] = Utilities.formatDate(row[column], Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      } else {
+        task[header] = row[column] instanceof Date ? row[column].toISOString() : row[column];
+      }
     });
     return task;
   }).filter(task => String(task['Nhiệm vụ'] || '').trim());
+}
+
+function readLatestSubmissions_() {
+  const all = readAllSubmissions_();
+  const staffByName = new Map(readAllStaff_().map(person => [normalizeFormValue_(person.name), person]));
+  const groups = new Map();
+  all.forEach(submission => {
+    const key = normalizeFormValue_(submission.taskTitle) + '|' + normalizeFormValue_(submission.staffName);
+    const group = groups.get(key) || { count: 0, latest: null };
+    group.count += 1;
+    if (!group.latest || submission.submittedAt > group.latest.submittedAt) group.latest = submission;
+    groups.set(key, group);
+  });
+  return [...groups.values()].map(group => {
+    const submission = group.latest;
+    const staff = staffByName.get(normalizeFormValue_(submission.staffName));
+    return {
+      id: submission.id,
+      taskId: submission.taskId,
+      taskTitle: submission.taskTitle,
+      staffId: staff ? staff.id : submission.staffName,
+      staffName: submission.staffName,
+      submittedAt: submission.submittedAt,
+      submissionType: submission.submissionType,
+      fileUrl: submission.fileUrl,
+      submissionCount: group.count
+    };
+  });
+}
+
+function readAllSubmissions_() {
+  const sheet = getOrCreateSheet_(SUBMISSIONS_SHEET_NAME, SUBMISSION_HEADERS);
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) return [];
+  return values.slice(1).filter(row => row[0] && String(row[8]).startsWith('Đã đối chiếu')).map(row => ({
+    id: String(row[0]),
+    submittedAt: row[1] instanceof Date ? row[1].toISOString() : String(row[1] || ''),
+    taskId: String(row[2]),
+    taskTitle: String(row[3] || ''),
+    staffName: String(row[4] || ''),
+    submissionType: String(row[5] || ''),
+    content: String(row[6] || ''),
+    fileUrl: safeUrl_(row[7])
+  }));
+}
+
+function findSubmissionBySource_(sheet, sourceKey) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return null;
+  const match = sheet.getRange(2, 1, lastRow - 1, 1).getValues()
+    .findIndex(row => String(row[0]) === sourceKey);
+  return match < 0 ? null : match + 2;
+}
+
+function readFormField_(headers, values, field, aliases) {
+  const expected = normalizeFormHeader_(FORM_RESPONSE_HEADERS[field]);
+  let matches = headers.reduce((result, header, index) =>
+    normalizeFormHeader_(header) === expected ? result.concat(index) : result, []);
+  if (!matches.length) {
+    const normalizedAliases = aliases.map(normalizeFormHeader_);
+    matches = headers.reduce((result, header, index) => {
+      const normalized = normalizeFormHeader_(header);
+      return normalizedAliases.some(alias => normalized.includes(alias)) ? result.concat(index) : result;
+    }, []);
+  }
+  if (matches.length !== 1) {
+    throw new Error(matches.length
+      ? 'More than one Form column matches ' + field + '; set its exact header in FORM_RESPONSE_HEADERS'
+      : 'Form response column not found for ' + field + '; set its exact header in FORM_RESPONSE_HEADERS');
+  }
+  return String(values[matches[0]] || '').trim();
+}
+
+function normalizeFormHeader_(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function normalizeFormValue_(value) {
+  return normalizeFormHeader_(value);
+}
+
+function isCompletedStatus_(status) {
+  const value = String(status || '').trim();
+  return value === 'completed' || value === 'Hoàn thành';
 }
 
 function readStaff_() {
@@ -275,6 +470,17 @@ function getOrCreateSheet_(name, headers) {
     sheet.appendRow(headers);
   }
   return sheet;
+}
+
+function ensureColumnHeader_(sheet, header) {
+  const lastColumn = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map(String);
+  const matches = headers.reduce((result, value, index) => value === header ? result.concat(index + 1) : result, []);
+  if (matches.length > 1) throw new Error('Duplicate column header: ' + header);
+  if (matches.length === 1) return matches[0];
+  const column = lastColumn + 1;
+  sheet.getRange(1, column).setValue(header);
+  return column;
 }
 
 function assertExistingRow_(sheet, row) {
