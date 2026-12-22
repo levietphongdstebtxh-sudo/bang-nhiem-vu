@@ -181,8 +181,13 @@
         const response=await fetch(CONFIG.PUBLIC_API_URL,{cache:"no-store",credentials:"omit"});
         if(!response.ok)throw new Error(`Không thể tải dữ liệu (${response.status})`);
         const data=await response.json();
-        state.staff=(Array.isArray(data.staff)?data.staff:[]).filter(p=>p&&p.active!==false&&p.name).map(p=>({id:String(p.id||p.name),name:String(p.name)}));
-        state.tasks=(Array.isArray(data.tasks)?data.tasks:[]).map(normalizeTask);
+        const sourceTasks=Array.isArray(data.tasks)?data.tasks:(Array.isArray(data.data)?data.data:[]);
+        state.tasks=sourceTasks.map(normalizeTask);
+        const listedStaff=Array.isArray(data.staff)?data.staff:[];
+        state.staff=listedStaff.filter(p=>p&&p.active!==false&&p.name).map(p=>({id:String(p.id||p.name),name:String(p.name)}));
+        if(!state.staff.length){
+          state.staff=[...new Set(state.tasks.map(task=>task.assignee).filter(Boolean))].map(name=>({id:name,name}));
+        }
         state.submissions=(Array.isArray(data.submissions)?data.submissions:[]).map(normalizeSubmission);
         if(state.selectedStaff!=="all"&&!state.staff.some(p=>p.id===state.selectedStaff))state.selectedStaff="all";
         $("#setupNote").hidden=true;
@@ -190,7 +195,20 @@
       finally{state.loading=false;$("#refreshButton").disabled=false;render();}
     }
     function normalizeTask(t){
-      return {id:String(t.id||t.taskId||crypto.randomUUID()),title:String(t.title||t.name||"Không có tên"),assignee:String(t.assigneeId||t.assignee||""),dueDate:String(t.dueDate||t.date||""),status:["pending","in_progress","completed"].includes(t.status)?t.status:"pending",description:String(t.description||""),attachmentUrl:safeUrl(t.attachmentUrl||t.fileAttachmentUrl||t.attachment||"")};
+      const sourceStatus=String(t.status||t["Trạng thái"]||"pending").trim();
+      const statusMap={"Chưa bắt đầu":"pending","Đang thực hiện":"in_progress","Hoàn thành":"completed"};
+      const rawDate=t.dueDate||t.date||t["Hạn hoàn thành"]||"";
+      const dueDate=rawDate instanceof Date?`${rawDate.getFullYear()}-${String(rawDate.getMonth()+1).padStart(2,"0")}-${String(rawDate.getDate()).padStart(2,"0")}`:String(rawDate).slice(0,10);
+      return {
+        id:String(t.id||t.taskId||t.row||crypto.randomUUID()),
+        title:String(t.title||t.name||t["Nhiệm vụ"]||"Không có tên"),
+        assignee:String(t.assigneeId||t.assignee||t["Người thực hiện"]||""),
+        dueDate,
+        status:statusLabels[sourceStatus]?sourceStatus:(statusMap[sourceStatus]||"pending"),
+        description:String(t.description||t["Nội dung"]||""),
+        attachmentUrl:safeUrl(t.attachmentUrl||t.fileAttachmentUrl||t.attachment||t["File đính kèm"]||""),
+        resultUrl:safeUrl(t.resultUrl||t["File người thực hiện"]||"")
+      };
     }
     function normalizeSubmission(s){
       return {id:String(s.id||""),taskId:String(s.taskId||s.task||""),staffId:String(s.staffId||s.staff||""),staffName:String(s.staffName||s.staffNameText||""),submittedAt:String(s.submittedAt||s.timestamp||""),submissionType:String(s.submissionType||s.type||"Nộp lần đầu"),content:String(s.content||""),fileUrl:safeUrl(s.fileUrl||s.file||"")};
@@ -257,7 +275,7 @@
         const staff=state.staff.find(p=>p.id===t.assignee);
         const latest=latestSubmission(t.id,t.assignee);
         const attachment=safeUrl(t.attachmentUrl)?`<a class="attachment-link" href="${esc(safeUrl(t.attachmentUrl))}" target="_blank" rel="noopener noreferrer">↧ Tải file mẫu</a>`:"<span class=\"help\">Chưa gắn file</span>";
-        let submission="<span class=\"help\">Chưa nộp</span>";
+        let submission=t.resultUrl?`<div class="latest-box"><strong>${esc(staff?.name||"Người thực hiện")}</strong><br><a class="submission-link" href="${esc(t.resultUrl)}" target="_blank" rel="noopener noreferrer">Mở file đã nộp</a></div>`:"<span class=\"help\">Chưa nộp</span>";
         if(latest){
           const file=latest.latest.fileUrl?`<a class="submission-link" href="${esc(latest.latest.fileUrl)}" target="_blank" rel="noopener noreferrer">Mở bản nộp</a>`:"";
           submission=`<div class="latest-box"><strong>${esc(latest.latest.staffName||staff?.name||"Người thực hiện")}${latest.count>1?'<span class="resubmitted">Đã nộp lại</span>':""}</strong><span class="latest-note">${esc(displayDate(latest.latest.submittedAt))}</span>${file?`<br>${file}`:""}</div>`;
