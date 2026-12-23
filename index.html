@@ -230,6 +230,24 @@
       color:#155ca8;
     }
 
+
+    /* ===== BỐ CỤC MỚI: thống kê nằm trên lịch công tác tuần ===== */
+    .topbar{align-items:center}
+    .topbar-left{order:0}
+    .top-actions{order:1}
+    .stats{order:2;flex:1 0 100%;width:100%;gap:9px;margin:0 0 2px}
+    .stat{min-height:68px;padding:9px 12px;gap:9px;border-radius:12px}
+    .stat-icon{width:34px;height:34px;border-radius:10px;font-size:14px}
+    .stat-value{font-size:21px;line-height:1}
+    .stat-label{margin-top:3px;font-size:10px}
+    .week-calendar{order:3;flex:1 0 100%;width:100%;padding:13px 16px}
+    @media(max-width:760px){
+      .stats{order:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:2px}
+      .stat{min-height:64px;padding:8px 10px}
+      .week-calendar{order:3}
+    }
+    /* ===== KẾT THÚC BỐ CỤC MỚI ===== */
+
     /* ===== KẾT THÚC NÂNG CẤP GIAO DIỆN ===== */
 
   </style>
@@ -250,6 +268,12 @@
           <button class="button secondary icon-button" id="menuButton" type="button" aria-label="Mở danh sách nhân viên">☰</button>
           <div><p class="eyebrow">PHÒNG DS-TE-BTXH PHƯỚC MỸ TRUNG</p><h1>Nhiệm vụ hằng ngày</h1><p class="date-label" id="todayLabel"></p></div>
         </div>
+      <section class="stats" aria-label="Thống kê">
+        <article class="stat"><span class="stat-icon">▤</span><div><strong class="stat-value" id="totalTasks">0</strong><span class="stat-label">Tổng nhiệm vụ</span></div></article>
+        <article class="stat completed-stat"><span class="stat-icon">✓</span><div><strong class="stat-value" id="completedTasks">0</strong><span class="stat-label">Đã hoàn thành</span></div></article>
+        <article class="stat in-progress-stat"><span class="stat-icon">◷</span><div><strong class="stat-value" id="activeTasks">0</strong><span class="stat-label">Đang thực hiện</span></div></article>
+        <article class="stat overdue-stat"><span class="stat-icon">!</span><div><strong class="stat-value" id="overdueTasks">0</strong><span class="stat-label">Quá hạn</span></div></article>
+      </section>
         <section class="week-calendar" aria-label="Lịch công tác tuần">
           <div class="week-calendar-head">
             <div><h2 class="week-calendar-title">Lịch công tác tuần</h2><p class="week-calendar-range" id="calendarWeekRange"></p></div>
@@ -268,13 +292,6 @@
           <button class="button primary" id="addTaskButton" type="button" hidden>＋ <span>Giao nhiệm vụ</span></button>
         </div>
       </header>
-
-      <section class="stats" aria-label="Thống kê">
-        <article class="stat"><span class="stat-icon">▤</span><div><strong class="stat-value" id="totalTasks">0</strong><span class="stat-label">Tổng nhiệm vụ</span></div></article>
-        <article class="stat completed-stat"><span class="stat-icon">✓</span><div><strong class="stat-value" id="completedTasks">0</strong><span class="stat-label">Đã hoàn thành</span></div></article>
-        <article class="stat in-progress-stat"><span class="stat-icon">◷</span><div><strong class="stat-value" id="activeTasks">0</strong><span class="stat-label">Đang thực hiện</span></div></article>
-        <article class="stat overdue-stat"><span class="stat-icon">!</span><div><strong class="stat-value" id="overdueTasks">0</strong><span class="stat-label">Quá hạn</span></div></article>
-      </section>
 
       <section class="profile-card" id="staffProfile" aria-label="Thông tin nhân sự">
         <div class="profile-head"><div class="profile-avatar" id="profileAvatar">NV</div><h2 class="profile-name" id="profileName"></h2></div>
